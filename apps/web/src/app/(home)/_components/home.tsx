@@ -1,6 +1,5 @@
 import { resume } from "@workspace/data";
 import { getExperienceItems } from "@workspace/data/experiences";
-import Link from "next/link";
 
 import { PageSection } from "~/components/page-shell";
 import { ExperienceSection } from "~/features/home/experience-section";
@@ -13,14 +12,14 @@ function MachineLink(props: { label: string; url: string }) {
     !props.url.startsWith("https://nameisdaniel.com") && !props.url.startsWith("mailto:");
 
   return (
-    <Link
+    <a
       href={props.url}
       target={external ? "_blank" : undefined}
       rel={external ? "noreferrer" : undefined}
       className="break-all text-foreground underline decoration-foreground/25 underline-offset-3 transition-colors hover:text-primary"
     >
       [{props.label.toUpperCase()}]({props.url})
-    </Link>
+    </a>
   );
 }
 

@@ -106,65 +106,19 @@ function VariantToggle(props: { mode: SiteVariant; onSelect: (value: SiteVariant
   );
 }
 
+/** A tab is active on its own path and anything nested under it. */
+function isActive(path: string, href: Tab["href"]) {
+  return href === "/" ? path === "/" : path === href || path.startsWith(`${href}/`);
+}
+
 export function Header() {
   const path = usePathname();
   const router = useRouter();
   const { variant, select } = useVariant();
-  const about = path === "/about" || path.startsWith("/about/");
-  const design = path === "/design-system" || path.startsWith("/design-system/");
-  const writing = path.startsWith("/writing");
-  const photos = path === "/photos" || path.startsWith("/photos/");
-  const home = path === "/";
 
-  const go = (href: (typeof tabs)[number]["href"]) => {
-    if (href === "/") {
-      if (path === "/") {
-        window.scrollTo({ top: 0, behavior: "smooth" });
-        return;
-      }
-
-      router.push("/");
-      return;
-    }
-
-    if (href === "/about") {
-      if (about) {
-        window.scrollTo({ top: 0, behavior: "smooth" });
-        return;
-      }
-
-      router.push("/about");
-      return;
-    }
-
-    if (href === "/design-system") {
-      if (design) {
-        window.scrollTo({ top: 0, behavior: "smooth" });
-        return;
-      }
-
-      router.push("/design-system");
-      return;
-    }
-
-    if (href === "/writing") {
-      if (path.startsWith("/writing")) {
-        window.scrollTo({ top: 0, behavior: "smooth" });
-        return;
-      }
-
-      router.push("/writing");
-      return;
-    }
-
-    if (href === "/photos") {
-      if (photos) {
-        window.scrollTo({ top: 0, behavior: "smooth" });
-        return;
-      }
-
-      router.push("/photos");
-    }
+  const go = (href: Tab["href"]) => {
+    if (isActive(path, href)) window.scrollTo({ top: 0, behavior: "smooth" });
+    else router.push(href);
   };
 
   useHotkey("H", () => go("/"));
@@ -173,15 +127,7 @@ export function Header() {
   useHotkey("R", () => go("/writing"));
   useHotkey("A", () => go("/about"));
 
-  const active = (href: (typeof tabs)[number]["href"]) => {
-    if (href === "/") return home;
-    if (href === "/design-system") return design;
-    if (href === "/writing") return writing;
-    if (href === "/photos") return photos;
-    return about;
-  };
-
-  const click = (event: MouseEvent<HTMLAnchorElement>, href: (typeof tabs)[number]["href"]) => {
+  const click = (event: MouseEvent<HTMLAnchorElement>, href: Tab["href"]) => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) {
       return;
     }
@@ -197,17 +143,19 @@ export function Header() {
         className="@container col-span-8 flex items-center justify-between gap-1 py-3"
       >
         <div className="flex items-center gap-0.5">
-          <HeaderLink active={home} tab={tabs[0]} onClick={(event) => click(event, tabs[0].href)}>
+          <HeaderLink
+            active={isActive(path, "/")}
+            tab={tabs[0]}
+            onClick={(event) => click(event, tabs[0].href)}
+          >
             <IconEmojiSmiley size={13} />
           </HeaderLink>
 
           {tabs.slice(1).map((tab) => {
-            const on = active(tab.href);
-
             return (
               <HeaderLink
                 key={tab.text}
-                active={on}
+                active={isActive(path, tab.href)}
                 tab={tab}
                 onClick={(event) => click(event, tab.href)}
               >

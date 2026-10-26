@@ -1,33 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 
-import { hasRedis } from "~/lib/redis";
-import { exchange, hasSpotify, setAccess, setRefresh } from "~/utils/spotify";
+import { exchange, fail, fresh, setAccess, setRefresh } from "~/utils/spotify";
 
 const stateKey = "spotify_oauth_state";
 
-function fresh(response: NextResponse) {
-  response.headers.set("Cache-Control", "no-store, no-cache, must-revalidate, proxy-revalidate");
-  response.headers.set("Pragma", "no-cache");
-  response.headers.set("Expires", "0");
-
-  return response;
-}
-
-function fail(message: string, status: number) {
-  return fresh(NextResponse.json({ error: message }, { status }));
-}
-
 export async function GET(request: NextRequest) {
-  if (!hasSpotify()) {
-    return fail("Spotify credentials are not configured", 503);
-  }
-
-  if (!hasRedis()) {
-    return fail("Upstash Redis is not configured", 503);
-  }
-
   const base = request.nextUrl.origin;
-
   const code = request.nextUrl.searchParams.get("code");
   const state = request.nextUrl.searchParams.get("state");
   const expected = request.cookies.get(stateKey)?.value;
@@ -53,12 +31,8 @@ export async function GET(request: NextRequest) {
     return fail("Spotify did not return a refresh token", 502);
   }
 
-  const savedRefresh = await setRefresh(refresh);
-  const savedAccess = await setAccess(token.data.access, token.data.expiresIn);
-
-  if (!savedRefresh || !savedAccess) {
-    return fail("Unable to persist Spotify tokens", 503);
-  }
+  await setRefresh(refresh);
+  await setAccess(token.data.access, token.data.expiresIn);
 
   const res = NextResponse.redirect(new URL("/", base));
 

@@ -6,9 +6,7 @@ import type { FooterSignatureRecord } from "~/lib/footer-signature";
 import { FooterSignButton } from "~/components/footer-sign-button";
 import { FooterSignaturePreview } from "~/components/footer-signature-preview";
 import { FOOTER_SIGNATURE_HEIGHT } from "~/lib/footer-signature";
-import { getFooterSignatureLimit } from "~/lib/footer-signature-config";
-import { listFooterSignatures } from "~/lib/footer-signatures";
-import { hasRedis } from "~/lib/redis";
+import { getFooterSignatureLimit, listFooterSignatures } from "~/lib/footer-signatures";
 
 function Mark({ item, height }: { item: FooterSignatureRecord; height: number }) {
   return (
@@ -23,12 +21,7 @@ async function SignaturesBoard() {
 
   return (
     <div className="grid gap-8">
-      <FooterSignButton
-        full={items.length >= limit}
-        ready={hasRedis()}
-        count={items.length}
-        limit={limit}
-      />
+      <FooterSignButton count={items.length} limit={limit} />
       <div className="flex flex-wrap items-end justify-center gap-x-10 gap-y-8">
         {items.map((item) => (
           <span key={item.id} title={item.name}>

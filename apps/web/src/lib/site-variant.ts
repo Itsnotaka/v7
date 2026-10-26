@@ -3,7 +3,7 @@ export const SITE_VARIANT_AUTO = "site-variant-auto";
 
 export type SiteVariant = "human" | "machine";
 
-export function parseSiteVariant(value: string | null | undefined): SiteVariant | null {
+function parseSiteVariant(value: string | null | undefined): SiteVariant | null {
   if (value === "human" || value === "machine") return value;
 
   return null;

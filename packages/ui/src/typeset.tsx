@@ -8,11 +8,7 @@ const presets = {
   reading: "typeset-reading",
 } as const;
 
-export type TypesetPreset = keyof typeof presets;
-
-export type TypesetProps = ComponentProps<"div"> & {
-  preset?: TypesetPreset;
-};
+type TypesetProps = ComponentProps<"div"> & { preset?: keyof typeof presets };
 
 export function Typeset({ className, preset = "default", ...props }: TypesetProps) {
   return (

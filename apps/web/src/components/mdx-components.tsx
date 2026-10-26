@@ -1,14 +1,6 @@
 import type React from "react";
 
-function slugify(text: string): string {
-  const str = typeof text === "string" ? text : String(text ?? "");
-  return str
-    .toLowerCase()
-    .replace(/[^\w\s-]/g, "")
-    .replace(/\s+/g, "-")
-    .replace(/-+/g, "-")
-    .replace(/^-|-$/g, "");
-}
+import { slugify } from "~/lib/content";
 
 function getTextContent(node: React.ReactNode): string {
   if (typeof node === "string") return node;
@@ -35,22 +27,22 @@ export const components: Record<string, React.FC<Props>> = {
     return (
       <h2
         id={id}
-        className="flex items-center gap-3 font-sans text-base font-medium tracking-tight text-foreground mt-10 mb-4 first:mt-0"
+        className="mt-10 mb-4 flex items-center gap-3 font-sans text-base font-medium tracking-tight text-foreground first:mt-0"
       >
         {props.children}
-        <span className="flex-1 h-px bg-border" />
+        <span className="h-px flex-1 bg-border" />
       </h2>
     );
   },
 
   h3: (props) => (
-    <h3 className="font-sans text-sm font-medium tracking-tight text-foreground mt-8 mb-3 first:mt-0">
+    <h3 className="mt-8 mb-3 font-sans text-sm font-medium tracking-tight text-foreground first:mt-0">
       {props.children}
     </h3>
   ),
 
   p: (props) => (
-    <p className="text-sm leading-reading tracking-normal text-foreground/80 [&+&]:mt-4">
+    <p className="leading-reading text-sm tracking-normal text-foreground/80 [&+&]:mt-4">
       {props.children}
     </p>
   ),
@@ -70,25 +62,25 @@ export const components: Record<string, React.FC<Props>> = {
   em: (props) => <em className="italic">{props.children}</em>,
 
   blockquote: (props) => (
-    <blockquote className="border-l-2 border-border pl-4 text-sm leading-reading text-foreground/60 italic my-4">
+    <blockquote className="leading-reading my-4 border-l-2 border-border pl-4 text-sm text-foreground/60 italic">
       {props.children}
     </blockquote>
   ),
 
   ul: (props) => (
-    <ul className="flex flex-col gap-1 pl-4 my-3 list-disc marker:text-foreground/25">
+    <ul className="my-3 flex list-disc flex-col gap-1 pl-4 marker:text-foreground/25">
       {props.children}
     </ul>
   ),
 
   ol: (props) => (
-    <ol className="flex flex-col gap-1 pl-4 my-3 list-decimal marker:text-foreground/25">
+    <ol className="my-3 flex list-decimal flex-col gap-1 pl-4 marker:text-foreground/25">
       {props.children}
     </ol>
   ),
 
   li: (props) => (
-    <li className="pl-1 text-sm leading-reading tracking-normal text-foreground/80">
+    <li className="leading-reading pl-1 text-sm tracking-normal text-foreground/80">
       {props.children}
     </li>
   ),
@@ -98,17 +90,17 @@ export const components: Record<string, React.FC<Props>> = {
       return <code {...props} />;
     }
     return (
-      <code className="font-mono text-xs bg-foreground/[0.04] px-1.5 py-0.5 rounded-md text-foreground/75">
+      <code className="rounded-md bg-foreground/[0.04] px-1.5 py-0.5 font-mono text-xs text-foreground/75">
         {props.children}
       </code>
     );
   },
 
   pre: (props) => (
-    <pre className="font-mono text-xs leading-code bg-foreground/[0.03] border border-border rounded-lg p-4 overflow-x-auto my-4 whitespace-pre-wrap break-words">
+    <pre className="leading-code my-4 overflow-x-auto rounded-lg border border-border bg-foreground/[0.03] p-4 font-mono text-xs break-words whitespace-pre-wrap">
       {props.children}
     </pre>
   ),
 
-  hr: () => <hr className="border-t border-border my-8" />,
+  hr: () => <hr className="my-8 border-t border-border" />,
 };

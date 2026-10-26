@@ -2,9 +2,9 @@ import type * as React from "react";
 
 import { resume } from "@workspace/data";
 
-import { SiteChrome } from "./_components/site-chrome";
+import { name } from "~/app/v3/_lib/site";
 
-const name = `${resume.preferredName ?? resume.name.split(" ").at(0)} ${resume.name.split(" ").at(-1)}`;
+import { SiteChrome } from "./_components/site-chrome";
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (

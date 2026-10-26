@@ -1,39 +1,23 @@
 "use client";
 
 import { cn } from "cn";
-import React, { type PropsWithChildren, useContext, type ComponentProps } from "react";
+import {
+  createContext,
+  useContext,
+  useId,
+  type ComponentProps,
+  type PropsWithChildren,
+} from "react";
 
 import { Input } from "./input";
 import { Button, type ButtonProps } from "./link-button";
 
 type InputProps = ComponentProps<typeof Input>;
 
-export const TICU_INPUT_GROUP_VARIANTS = {
-  focusMode: {
-    container: {
-      classes: "",
-      description: "Focus indicator on container",
-    },
-    individual: {
-      classes: "",
-      description: "Focus indicators on individual elements",
-    },
-  },
-} as const;
-
-export const TICU_INPUT_GROUP_DEFAULT_VARIANTS = {
-  focusMode: "container",
-} as const;
-
-export type TicuInputGroupFocusMode = keyof typeof TICU_INPUT_GROUP_VARIANTS.focusMode;
-
-export interface TicuInputGroupVariantsProps {
-  focusMode?: TicuInputGroupFocusMode;
-}
-
-interface InputGroupRootProps extends TicuInputGroupVariantsProps {
+interface InputGroupRootProps {
   className?: string;
-  size?: "xs" | "sm" | "base" | "lg";
+  focusMode?: "container" | "individual";
+  size?: ButtonProps["size"];
 }
 
 interface InputGroupContextValue extends InputGroupRootProps {
@@ -41,20 +25,15 @@ interface InputGroupContextValue extends InputGroupRootProps {
   descriptionId: string;
 }
 
-const InputGroupContext = React.createContext<InputGroupContextValue | null>(null);
+const InputGroupContext = createContext<InputGroupContextValue | null>(null);
 
 function Root({
   size,
   children,
   className,
-  focusMode = TICU_INPUT_GROUP_DEFAULT_VARIANTS.focusMode,
+  focusMode = "container",
 }: PropsWithChildren<InputGroupRootProps>) {
-  const inputId = React.useId();
-  const descriptionId = React.useId();
-  const value = React.useMemo(
-    () => ({ size, inputId, descriptionId, focusMode }),
-    [descriptionId, focusMode, inputId, size],
-  );
+  const value = { size, inputId: useId(), descriptionId: useId(), focusMode };
   const individual = focusMode === "individual";
 
   return (
@@ -105,7 +84,7 @@ function GroupInput(props: InputProps) {
       aria-describedby={value?.descriptionId}
       {...props}
       className={cn(
-        "grow rounded-none border-0 bg-background font-sans px-2",
+        "grow rounded-none border-0 bg-background px-2 font-sans",
         individual
           ? "relative ring ring-border first:rounded-l-[inherit] last:rounded-r-[inherit] focus:relative"
           : "focus:border-border",
@@ -136,8 +115,6 @@ function GroupButton({ children, className, ...props }: PropsWithChildren<Button
   const value = useContext(InputGroupContext);
   const individual = value?.focusMode === "individual";
 
-  const resolvedClassName = typeof className === "string" ? className : undefined;
-
   return (
     <Button
       {...props}
@@ -146,7 +123,7 @@ function GroupButton({ children, className, ...props }: PropsWithChildren<Button
         "rounded-none disabled:bg-muted disabled:text-muted-foreground",
         individual &&
           "relative ring ring-border first:rounded-l-[inherit] last:rounded-r-[inherit] focus:relative",
-        resolvedClassName,
+        className,
       )}
     >
       {children}
@@ -154,11 +131,9 @@ function GroupButton({ children, className, ...props }: PropsWithChildren<Button
   );
 }
 
-const InputGroup = Root;
-
 export {
   Description as InputGroupDescription,
-  InputGroup,
+  Root as InputGroup,
   GroupButton as InputGroupButton,
   GroupInput as InputGroupInput,
   Label as InputGroupLabel,

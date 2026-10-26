@@ -4,72 +4,46 @@ import { IconSignature } from "@central-icons-react/round-outlined-radius-2-stro
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { cn } from "cn";
 import { useState } from "react";
-import { z } from "zod";
 
 import { FooterSignDialog } from "~/components/footer-sign-dialog";
+import { signaturesKey } from "~/components/footer-signature-list";
 import { Text } from "~/components/ui";
 import {
+  unwrap,
   type FooterSignatureInput,
-  type FooterSignatureRecord,
   type FooterSignatureResponse,
-  footerSignatureRecord,
 } from "~/lib/footer-signature";
+import { signFooter } from "~/lib/footer-signature-actions";
 
-const footerSignatureError = z.object({
-  error: z.string().trim().min(1),
-});
-
-async function saveSignature(input: FooterSignatureInput) {
-  const res = await fetch("/api/footer-signatures", {
-    body: JSON.stringify(input),
-    headers: { "Content-Type": "application/json" },
-    method: "POST",
-  });
-  const data: unknown = await res.json();
-  const item = footerSignatureRecord.safeParse(data);
-
-  if (res.ok && item.success) {
-    return item.data;
-  }
-
-  const error = footerSignatureError.safeParse(data);
-  throw new Error(error.success ? error.data.error : "Unable to save signature");
-}
-
-export function FooterSignButton(props: {
-  full: boolean;
-  ready: boolean;
-  count: number;
-  limit: number;
-}) {
+export function FooterSignButton(props: { count: number; limit: number }) {
   const queryClient = useQueryClient();
   const [error, setError] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
-  const save = useMutation<FooterSignatureRecord, Error, FooterSignatureInput>({
-    mutationFn: saveSignature,
+  const save = useMutation({
+    mutationFn: async (input: FooterSignatureInput) => unwrap(await signFooter(input)),
     onError: (value) => {
       setError(value.message);
     },
     onSuccess: (record) => {
       setError(null);
       setOpen(false);
-      queryClient.setQueryData<FooterSignatureResponse>(["footer-signatures"], (old) =>
+      queryClient.setQueryData<FooterSignatureResponse>(signaturesKey, (old) =>
         old ? { ...old, items: [...old.items, record] } : { items: [record], limit: props.limit },
       );
-      void queryClient.invalidateQueries({ queryKey: ["footer-signatures"] });
+      void queryClient.invalidateQueries({ queryKey: signaturesKey });
     },
   });
 
   return (
     <>
       <div className="col-span-full flex items-center justify-between">
-        <span className="font-serif text-xs/[1.5] italic tracking-wide text-muted-foreground/50">
+        <span className="font-serif text-xs/[1.5] tracking-wide text-muted-foreground/50 italic">
           {props.count} {props.count === 1 ? "person" : "people"} left their trails here
         </span>
 
-        {props.full ? (
+        {props.count >= props.limit ? (
           <span
-            className="flex items-center gap-1.5 font-serif text-xs/[1.5] italic tracking-wide text-muted-foreground/30"
+            className="flex items-center gap-1.5 font-serif text-xs/[1.5] tracking-wide text-muted-foreground/30 italic"
             title={`The guestbook has reached its limit of ${props.limit} signatures. Thank you to everyone who signed!`}
           >
             <IconSignature size={14} />
@@ -78,12 +52,12 @@ export function FooterSignButton(props: {
         ) : (
           <button
             className={cn(
-              "flex items-center gap-1.5 font-serif text-xs/[1.5] italic tracking-wide transition-colors",
-              save.isPending || !props.ready
+              "flex items-center gap-1.5 font-serif text-xs/[1.5] tracking-wide italic transition-colors",
+              save.isPending
                 ? "pointer-events-none text-muted-foreground/50"
                 : "text-muted-foreground hover:text-foreground",
             )}
-            disabled={!props.ready || save.isPending}
+            disabled={save.isPending}
             onClick={() => {
               setError(null);
               setOpen(true);

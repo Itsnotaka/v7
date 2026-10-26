@@ -14,5 +14,3 @@ export const theme = {
   /** Inline text link affordance. */
   link: "underline-offset-4 hover:underline",
 } as const;
-
-export type ThemeToken = keyof typeof theme;

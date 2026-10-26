@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 
 import { resume } from "@workspace/data";
 
+import { name } from "~/app/v3/_lib/site";
+
 import { Hero } from "./_components/hero";
 import { About, Contact } from "./_components/landing";
 import { Personal } from "./_components/personal";
@@ -9,11 +11,8 @@ import { Projects } from "./_components/projects";
 import { HeroSignatures } from "./_components/signatures";
 
 export const metadata: Metadata = {
-  title: "Daniel — Product Designer",
   description: "Product designer building interfaces where people and AI agents work in real time.",
 };
-
-const name = `${resume.preferredName ?? resume.name.split(" ").at(0)} ${resume.name.split(" ").at(-1)}`;
 
 const contacts = [
   { name: "Email", url: `mailto:${resume.email}` },

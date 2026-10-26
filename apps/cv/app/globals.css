@@ -1,21 +1,32 @@
-@import "../styles/theme.css";
-@source "../**/*.{ts,tsx}";
+@import "tailwindcss";
+
+@theme {
+  --text-sm: 0.8125rem;
+  --text-sm--line-height: 1rem;
+  --text-base: 0.875rem;
+  --text-base--line-height: 1.25rem;
+  --text-lg: 1rem;
+  --text-lg--line-height: 1.25rem;
+}
 
 @layer base {
   :root {
     color-scheme: only light;
+    scrollbar-gutter: stable;
+  }
+
+  * {
+    outline-color: color-mix(in oklab, oklch(0.6029 0.0061 95.15) 50%, transparent);
+  }
+
+  ::selection {
+    background-color: oklch(60.6% 0.167 253deg / 21%);
   }
 
   body {
     color: #000;
     background: #dededb;
-    font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
-  }
-
-  a {
-    color: inherit;
-    text-decoration: none;
   }
 
   @media (hover: hover) {
@@ -32,9 +43,7 @@
     }
 
     body {
-      background: #f3f3f2;
-      print-color-adjust: exact;
-      -webkit-print-color-adjust: exact;
+      background: #fff;
     }
 
     a {

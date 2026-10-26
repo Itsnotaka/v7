@@ -4,20 +4,16 @@
   "private": true,
   "type": "module",
   "exports": {
-    ".": "./src/resume.tsx",
+    ".": "./src/resume.ts",
     "./experiences": "./src/experiences.ts",
     "./stats": "./src/stats.ts",
     "./writing": "./src/writing.ts"
   },
   "scripts": {
-    "typecheck": "tsc --noEmit"
-  },
-  "dependencies": {
-    "react": "^19.2.8"
+    "typecheck": "tsrs"
   },
   "devDependencies": {
-    "@types/react": "^19.2.18",
     "@workspace/typescript-config": "workspace:*",
-    "typescript": "7.0.2"
+    "tsrs": "0.20.0-ts7.1.0-beta"
   }
 }

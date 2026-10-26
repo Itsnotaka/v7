@@ -6,7 +6,7 @@ import Image from "next/image";
 import { Suspense } from "react";
 
 import { Section } from "~/components/page-shell";
-import { hasRedis, redis } from "~/lib/redis";
+import { redis } from "~/lib/redis";
 import { getSpotifyState, type SpotifyState } from "~/lib/spotify-status";
 
 const idle = "Not listening to music right now (Which means I am most likely sleeping)";
@@ -121,7 +121,7 @@ function label(visit: VisitState | null) {
 async function getVisitState(): Promise<VisitState | null> {
   try {
     const head = await headers();
-    const cached = !hasRedis() ? null : parseVisit(await redis.get(visitKey));
+    const cached = parseVisit(await redis.get(visitKey));
     const current = createVisit(
       head.get("x-vercel-ip-city"),
       head.get("x-vercel-ip-country-region"),
@@ -129,7 +129,6 @@ async function getVisitState(): Promise<VisitState | null> {
     );
 
     if (!current) return cached;
-    if (!hasRedis()) return current;
     if (sameVisit(cached, current)) return current;
 
     await redis.set(visitKey, current);
@@ -171,7 +170,7 @@ function StatusLine({
         href={track.url}
         target="_blank"
         rel="noopener noreferrer"
-        className="group flex min-w-0 max-w-full items-center gap-3"
+        className="group flex max-w-full min-w-0 items-center gap-3"
       >
         {track.image && (
           <Image
@@ -223,7 +222,7 @@ export function Hero(): JSX.Element {
   return (
     <Section className="relative mt-8">
       <div className="col-span-8 tablet:col-span-5">
-        <p className="first-letter:pr-1 first-letter:[-webkit-initial-letter:2] first-letter:[initial-letter:2] text-2xl/[1.5] tracking-wide text-balance">
+        <p className="text-2xl/[1.5] tracking-wide text-balance first-letter:pr-1 first-letter:[-webkit-initial-letter:2] first-letter:[initial-letter:2]">
           Daniel is a graduate student in Human-Computer Interaction at NYU. Previously a design
           engineer, now exploring how humans and AI can work together.{" "}
           <IconEmojiLolDefault className="inline-block align-middle text-[0.85em]" />

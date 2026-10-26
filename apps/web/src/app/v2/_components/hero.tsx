@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 
 import { Text } from "@v7/ui";
 
-import { Mist } from "~/app/mist/mist";
+import { Prism } from "~/components/prism";
 
 import { useMono, useNight } from "./site-chrome";
 
@@ -14,7 +14,7 @@ export function Hero(props: { name: string; signatures: ReactNode }) {
 
   return (
     <section className="relative h-[calc(100svh-5.75rem)]" aria-label="Refracted light">
-      <Mist
+      <Prism
         bleed
         clearable
         reveal
@@ -25,9 +25,9 @@ export function Hero(props: { name: string; signatures: ReactNode }) {
         className="h-full"
       >
         {props.signatures}
-      </Mist>
+      </Prism>
 
-      <div className="pointer-events-none absolute inset-x-0 top-0 z-20 select-none p-4 sm:p-6">
+      <div className="pointer-events-none absolute inset-x-0 top-0 z-20 p-4 select-none sm:p-6">
         <Text
           as="h1"
           variant="display"

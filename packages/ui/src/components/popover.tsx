@@ -88,4 +88,3 @@ const Popover = {
 };
 
 export { Popover };
-export type { PopoverDescriptionProps, PopoverPopupProps, PopoverTitleProps };

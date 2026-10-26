@@ -1,60 +1,42 @@
 # Tailwind rules
 
-This repo uses Tailwind CSS v4. Merge classes with `cn`. After you change classes, run `pnpm lint` from the repo root and fix the findings.
+Import `{ cn } from "cn"`. Do not add `clsx`, `tailwind-merge`, or a local `cn` wrapper.
 
-## Merge classes
+After class changes, from the repo root:
 
-Import `{ cn } from "cn"`. Do not add `clsx` or `tailwind-merge`.
-
-```tsx
-className={cn("px-4 py-2", active && "bg-primary", className)}
+```sh
+pnpm lint
+pnpm fmt
 ```
 
-Pass complete class names. Do not concatenate `"p-" + size`.
+`pnpm lint` is the design-system check. Findings name the variant, size, or token file. Do not copy the allow list into this note.
 
-## Tokens
+`pnpm fmt` sorts classes. It does not collapse shorthands or resolve conflicts.
 
-Use colors from `apps/web/src/styles/theme.css` and `packages/ui/src/styles/tokens.css`.
+To canonicalize a class string (shorthand, conflicts, `bg-linear-*`, `size-*` when width equals height, `text-sm/6`):
 
-```tsx
-<div className="bg-background text-foreground" />
-<Button className="mt-4 w-full" />
+```sh
+pnpm fmt:classes -- "mt-2 mr-2 mb-2 ml-2"
 ```
 
-Kit components under `@v7/ui/components` own padding, type, and shape. Pass layout classes such as `mt-4` and `w-full`. Add a variant in the component file when the appearance is new.
+Pass strings only. Do not run canonicalize across the tree.
 
-Do not use palette classes such as `bg-red-500` or `text-blue-600`. Experience mockups under `apps/web/src/features/experiences/mockups/` and the CV app are exempt.
+## Where to add tokens
 
-## Dark mode
+| Need | File |
+| site color / `text-2xs` | `apps/web/src/styles/theme.css` |
+| `ui-*` color, type, radius, space | `packages/ui/src/styles/tokens.css` |
+| v3 / v4 edition color | `apps/web/src/styles/v3.css` or `v4.css` |
 
-Use the `.dark` class. Put the light class first.
+Do not add `--color-*` to `globals.css`. That file is the import entry, not the theme.
 
-```tsx
-<div className="bg-background text-foreground dark:bg-muted" />
-```
+Kit lives in `@v7/ui/components` and `apps/web/src/components/ui`. Those files own padding, type, and radius. Pages pass layout (`mt-4`, `w-full`). New look = variant in the kit file.
 
-## Gradients
+`text-ui-caption` is a size. `text-ui-muted` is a color. `text-2xs` is a size in this theme.
 
-Use `bg-linear-*`, `bg-radial-*`, and `bg-conic-*`. Do not use `bg-gradient-*`.
+## Idioms lint and canonicalize do not cover
 
-## Layout
-
-Use `gap-*` in flex and grid. Do not use `space-x-*` or `space-y-*` there.
-
+Dark mode uses the `.dark` class. Put the light class first.
+Flex and grid use `gap-*`, not `space-x-*`.
 Use `min-h-dvh`, not `min-h-screen`.
-
-Use `size-*` when width and height are equal.
-
-Prefer the spacing scale over arbitrary values such as `p-[13px]`.
-
-## Type
-
-Set line height on the text size, such as `text-sm/6`. Do not add a separate `leading-*` class.
-
-This theme defines `text-2xs`.
-
-## CSS
-
-Do not use `@apply`. Use a component or a theme token.
-
-When you need a custom property from the theme, use the CSS variable, such as `var(--color-background)`, or `--spacing(4)` for spacing math.
+Do not use `@apply`. Use a component or a token (`var(--color-background)`, `--spacing(4)`).

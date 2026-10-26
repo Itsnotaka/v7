@@ -6,14 +6,14 @@
  *   its buttons, badges, and tinted chips carry the project's color.
  * - dot: dotted-paper texture color tuned to the plate's luminance.
  */
-export type PlateTreatment = {
+type PlateTreatment = {
   plate: string;
   accent: string;
   accentFg: string;
   dot: string;
 };
 
-export const plates: Record<string, PlateTreatment> = {
+const plates: Record<string, PlateTreatment> = {
   "comp-ai": {
     plate: "#05503a",
     accent: "#05503a",

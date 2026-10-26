@@ -9,6 +9,7 @@ import { PageBody, PageCaption, PageHeading, PageSection } from "~/components/pa
 import { SectionNav, type NavItem } from "~/components/section-nav";
 import { ExperienceMedia } from "~/features/experiences/experience-media";
 import { getMockup } from "~/features/experiences/mockups";
+import { slugify } from "~/lib/content";
 
 const phoneMockups: ReadonlySet<MockupId> = new Set([
   "openpoke-home",
@@ -20,15 +21,6 @@ const wideMockups: ReadonlySet<MockupId> = new Set([
   "honk-session-workbench",
   "honk-home-composer",
 ]);
-
-function slugify(text: string): string {
-  return text
-    .toLowerCase()
-    .replace(/[^\w\s-]/g, "")
-    .replace(/\s+/g, "-")
-    .replace(/-+/g, "-")
-    .replace(/^-|-$/g, "");
-}
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -57,7 +49,7 @@ export default async function Page({ params }: Props) {
 
   return (
     <PageSection id="top">
-      <div className="col-span-8 animate-article-enter">
+      <div className="animate-article-enter col-span-8">
         <div className="relative flex h-[min(700px,64vh)] w-full justify-center">
           <ExperienceMedia
             item={item}
@@ -70,7 +62,7 @@ export default async function Page({ params }: Props) {
       </div>
 
       <header
-        className="col-span-8 tablet:col-span-6 tablet:col-start-2 flex flex-col gap-3 pt-10 pb-8 animate-article-enter"
+        className="animate-article-enter col-span-8 flex flex-col gap-3 pt-10 pb-8 tablet:col-span-6 tablet:col-start-2"
         style={{ animationDelay: "80ms" }}
       >
         <PageCaption>{meta}</PageCaption>
@@ -79,7 +71,7 @@ export default async function Page({ params }: Props) {
       </header>
 
       <div
-        className="col-span-8 tablet:col-span-6 tablet:col-start-2 flex flex-col gap-6 animate-article-enter"
+        className="animate-article-enter col-span-8 flex flex-col gap-6 tablet:col-span-6 tablet:col-start-2"
         style={{ animationDelay: "160ms" }}
       >
         {item.works.map((work) => (
@@ -93,13 +85,13 @@ export default async function Page({ params }: Props) {
           >
             <div
               className={cn(
-                !wideMockups.has(work.mockup) && "tablet:w-1/2 shrink-0",
+                !wideMockups.has(work.mockup) && "shrink-0 tablet:w-1/2",
                 phoneMockups.has(work.mockup) && "flex items-center justify-center",
               )}
             >
               {getMockup(work.mockup)}
             </div>
-            <div className="flex flex-col gap-3 justify-center">
+            <div className="flex flex-col justify-center gap-3">
               <h2 className="text-lg font-medium tracking-tight text-foreground">{work.title}</h2>
               <p className="text-sm text-foreground/80">
                 {work.body.split(/(\[.*?\])/).map((part, i) =>
@@ -128,20 +120,20 @@ export default async function Page({ params }: Props) {
       </div>
 
       <div
-        className="col-span-8 tablet:col-span-6 tablet:col-start-2 flex items-center justify-between border-t border-border pt-6 mt-4 animate-article-enter"
+        className="animate-article-enter col-span-8 mt-4 flex items-center justify-between border-t border-border pt-6 tablet:col-span-6 tablet:col-start-2"
         style={{ animationDelay: "240ms" }}
       >
         <Link href="/" className="text-sm text-foreground/80 underline underline-offset-2">
           Back home
         </Link>
-        <Link
+        <a
           href={item.href}
           target="_blank"
           rel="noopener noreferrer"
           className="text-sm text-foreground/80 underline underline-offset-2"
         >
           View project
-        </Link>
+        </a>
       </div>
 
       <SectionNav items={sections} />

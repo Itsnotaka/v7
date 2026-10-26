@@ -1,8 +1,6 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useState } from "react";
-
-import { PageMain } from "~/components/page-shell";
+import { createContext, useContext, useEffect, useState } from "react";
 
 import {
   SITE_VARIANT_AUTO,
@@ -55,14 +53,10 @@ export function VariantProvider(props: { initial: SiteVariant; children: React.R
       });
   }, []);
 
-  const select = useCallback((next: SiteVariant) => {
+  const select = (next: SiteVariant) => {
     setVariant(next);
     document.cookie = `${SITE_VARIANT_OVERRIDE}=${next}; Path=/; Max-Age=31536000; SameSite=Lax`;
-  }, []);
+  };
 
   return <ctx.Provider value={{ variant, select }}>{props.children}</ctx.Provider>;
-}
-
-export function VariantShell(props: { children: React.ReactNode }) {
-  return <PageMain>{props.children}</PageMain>;
 }

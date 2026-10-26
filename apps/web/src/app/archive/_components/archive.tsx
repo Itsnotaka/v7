@@ -6,9 +6,9 @@ import { cn } from "cn";
 import Link from "next/link";
 import { useState } from "react";
 
-import { Mist } from "~/app/mist/mist";
+import { Prism } from "~/components/prism";
 
-type ArchiveScene = NonNullable<React.ComponentProps<typeof Mist>["scene"]>;
+type ArchiveScene = NonNullable<React.ComponentProps<typeof Prism>["scene"]>;
 
 const studies: { scene: ArchiveScene; name: string; label: string }[] = [
   { scene: "city", name: "Rainy city", label: "Interactive night mist with distant city lights." },
@@ -122,7 +122,7 @@ export function Archive() {
 
   return (
     <div className="relative h-full">
-      <Mist
+      <Prism
         mode="night"
         scene={study.scene}
         aria-label={study.label}

@@ -1,5 +1,7 @@
 "use client";
 
+import type { Route } from "next";
+
 import { Dot, Text, theme } from "@v7/ui";
 import { cn } from "cn";
 import { useTheme } from "next-themes";
@@ -9,9 +11,8 @@ import {
   type ComponentProps,
   type ReactNode,
   use,
-  useEffect,
-  useMemo,
   useState,
+  useSyncExternalStore,
 } from "react";
 
 import { ConnectSheet } from "./connect-sheet";
@@ -25,13 +26,16 @@ export function useMono() {
   return use(MonoContext);
 }
 
+const noop = () => () => {};
+
 export function useNight() {
   const theme = useTheme();
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  // The theme is only known on the client; render night until hydration settles.
+  const mounted = useSyncExternalStore(
+    noop,
+    () => true,
+    () => false,
+  );
 
   return {
     night: (mounted ? theme.resolvedTheme : "dark") !== "light",
@@ -51,37 +55,19 @@ function Control(props: ComponentProps<"button">) {
   );
 }
 
-function NavItem({
-  children,
-  href,
-  external = false,
-}: {
-  children: ReactNode;
-  href: string;
-  external?: boolean;
-}) {
-  const content = (
-    <>
-      <Dot className="bg-primary/45 group-hover:bg-primary-foreground" />
-      {children}
-    </>
-  );
-  const classes = cn(
-    "group flex min-h-9 items-center gap-2 px-4 text-primary hover:bg-primary hover:text-primary-foreground sm:px-6",
-    theme.ringInset,
-  );
-
+function NavItem({ children, href }: { children: ReactNode; href: Route }) {
   return (
     <Text as="li" variant="control" className="text-2xl">
-      {external ? (
-        <a href={href} target="_blank" rel="noreferrer" className={classes}>
-          {content}
-        </a>
-      ) : (
-        <Link href={href} className={classes}>
-          {content}
-        </Link>
-      )}
+      <Link
+        href={href}
+        className={cn(
+          "group flex min-h-9 items-center gap-2 px-4 text-primary hover:bg-primary hover:text-primary-foreground sm:px-6",
+          theme.ringInset,
+        )}
+      >
+        <Dot className="bg-primary/45 group-hover:bg-primary-foreground" />
+        {children}
+      </Link>
     </Text>
   );
 }
@@ -147,10 +133,9 @@ export function SiteChrome({
   children: ReactNode;
 }) {
   const [mono, setMono] = useState(false);
-  const value = useMemo(() => ({ mono, setMono }), [mono]);
 
   return (
-    <MonoContext value={value}>
+    <MonoContext value={{ mono, setMono }}>
       <div className="min-h-svh bg-background text-foreground">
         <Navbar name={name} title={title} />
         <main>{children}</main>

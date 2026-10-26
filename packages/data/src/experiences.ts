@@ -13,7 +13,7 @@ export type MockupId =
   | "openpoke-connections"
   | "partykit-demo";
 
-export type ExperienceKind = "Work" | "Internship" | "Design System" | "Side Project" | "Concept";
+type ExperienceKind = "Work" | "Internship" | "Design System" | "Side Project" | "Concept";
 
 export interface ExperienceWork {
   title: string;

@@ -11,12 +11,12 @@ export const FOOTER_SIGNATURE_OFFSET_DEFAULT = 0;
 export const FOOTER_SIGNATURE_OFFSET_MIN = -100;
 export const FOOTER_SIGNATURE_OFFSET_MAX = 100;
 
-export const footerSignatureName = z.string().trim().min(1).max(FOOTER_SIGNATURE_NAME_LIMIT);
-export const footerSignatureScale = z
+const footerSignatureName = z.string().trim().min(1).max(FOOTER_SIGNATURE_NAME_LIMIT);
+const footerSignatureScale = z
   .number()
   .gte(FOOTER_SIGNATURE_SCALE_MIN)
   .lte(FOOTER_SIGNATURE_SCALE_MAX);
-export const footerSignatureOffset = z
+const footerSignatureOffset = z
   .number()
   .gte(FOOTER_SIGNATURE_OFFSET_MIN)
   .lte(FOOTER_SIGNATURE_OFFSET_MAX);
@@ -55,3 +55,10 @@ export type FooterSignatureRecord = z.infer<typeof footerSignatureRecord>;
 export type FooterSignatureMark = Pick<FooterSignatureInput, "svg">;
 export type FooterSignatureUpdateInput = z.infer<typeof footerSignatureUpdateInput>;
 export type FooterSignatureResponse = { items: FooterSignatureRecord[]; limit: number };
+
+export type FooterResult<T> = { ok: true; data: T } | { ok: false; message: string };
+
+export function unwrap<T>(result: FooterResult<T>): T {
+  if (!result.ok) throw new Error(result.message);
+  return result.data;
+}

@@ -1,9 +1,9 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  reactCompiler: true,
   cacheComponents: true,
-  transpilePackages: ["@v7/ui"],
+  reactCompiler: true,
+  typedRoutes: true,
   async redirects() {
     return [
       {
@@ -11,10 +11,17 @@ const nextConfig: NextConfig = {
         destination: "/experiences/interface-projects",
         permanent: true,
       },
+      {
+        source: "/v3/projects",
+        destination: "/v3/project",
+        permanent: false,
+      },
+      {
+        source: "/v3/photo",
+        destination: "/v3/photos",
+        permanent: false,
+      },
     ];
-  },
-  experimental: {
-    useTypeScriptCli: true,
   },
   images: {
     qualities: [75, 90],

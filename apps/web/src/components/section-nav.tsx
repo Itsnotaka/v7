@@ -2,7 +2,6 @@
 
 import { IconArrowLeft } from "@central-icons-react/round-outlined-radius-2-stroke-1.5";
 import { cn } from "cn";
-import { motion } from "motion/react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
@@ -15,9 +14,7 @@ function SectionNav({ items, className }: { items: NavItem[]; className?: string
   const [active, setActive] = useState(0);
 
   useEffect(() => {
-    const targets = items
-      .map((item) => document.getElementById(item.id))
-      .filter(Boolean) as Element[];
+    const targets: Element[] = items.flatMap((item) => document.getElementById(item.id) ?? []);
     if (targets.length === 0) return;
 
     const observer = new IntersectionObserver(
@@ -38,14 +35,14 @@ function SectionNav({ items, className }: { items: NavItem[]; className?: string
   return (
     <nav
       className={cn(
-        "fixed left-0 top-12 z-40 hidden h-[calc(100svh-3rem)] w-[140px] flex-col justify-between px-4 py-6 tablet:flex",
+        "fixed top-12 left-0 z-40 hidden h-[calc(100svh-3rem)] w-[140px] flex-col justify-between px-4 py-6 tablet:flex",
         className,
       )}
     >
       <div className="flex flex-col gap-4">
         <Link
           href="/"
-          className="flex items-center gap-1.5 text-2xs font-medium uppercase tracking-widest text-foreground/60 transition-colors hover:text-foreground"
+          className="flex items-center gap-1.5 text-2xs font-medium tracking-widest text-foreground/60 uppercase transition-colors hover:text-foreground"
         >
           <IconArrowLeft size={12} />
           Home
@@ -57,7 +54,7 @@ function SectionNav({ items, className }: { items: NavItem[]; className?: string
               <a
                 href={`#${item.id}`}
                 className={cn(
-                  "text-2xs uppercase tracking-widest text-foreground/30 transition-colors duration-200 hover:text-foreground/60",
+                  "text-2xs tracking-widest text-foreground/30 uppercase transition-colors duration-200 hover:text-foreground/60",
                   active === i && "text-foreground/80",
                 )}
               >
@@ -70,7 +67,7 @@ function SectionNav({ items, className }: { items: NavItem[]; className?: string
 
       <a
         href="#top"
-        className="text-2xs uppercase tracking-widest text-foreground/30 transition-colors hover:text-foreground/60"
+        className="text-2xs tracking-widest text-foreground/30 uppercase transition-colors hover:text-foreground/60"
       >
         ↑ Back to top
       </a>

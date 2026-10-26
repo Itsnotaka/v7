@@ -1,6 +1,3 @@
 export default {
-  plugins: {
-    "@tailwindcss/postcss": {},
-    "postcss-import": {},
-  },
+  plugins: { "@tailwindcss/postcss": {} },
 };

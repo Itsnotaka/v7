@@ -3,6 +3,7 @@
 import * as React from "react";
 
 import { AdminSignatureDashboard } from "~/components/admin-signature-dashboard";
+import { verifyAdmin } from "~/lib/footer-signature-actions";
 
 export default function AdminPage() {
   const [password, setPassword] = React.useState("");
@@ -15,15 +16,11 @@ export default function AdminPage() {
     setLoading(true);
     setError(null);
 
-    const res = await fetch("/api/admin/verify", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ password }),
-    });
+    const ok = await verifyAdmin(password);
 
     setLoading(false);
 
-    if (res.ok) {
+    if (ok) {
       setAuthenticated(true);
     } else {
       setError("Invalid password");
@@ -31,15 +28,15 @@ export default function AdminPage() {
   };
 
   if (authenticated) {
-    return <AdminSignatureDashboard password={password} />;
+    return <AdminSignatureDashboard />;
   }
 
   return (
-    <div className="max-w-md mx-auto mt-20">
-      <h1 className="text-2xl font-semibold mb-6">Admin Login</h1>
+    <div className="mx-auto mt-20 max-w-md">
+      <h1 className="mb-6 text-2xl font-semibold">Admin Login</h1>
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
-          <label htmlFor="password" className="block text-sm font-medium mb-2">
+          <label htmlFor="password" className="mb-2 block text-sm font-medium">
             Password
           </label>
           <input
@@ -47,7 +44,7 @@ export default function AdminPage() {
             type="password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="w-full px-3 py-2 border rounded-md bg-background"
+            className="w-full rounded-md border bg-background px-3 py-2"
             disabled={loading}
           />
         </div>
@@ -55,7 +52,7 @@ export default function AdminPage() {
         <button
           type="submit"
           disabled={loading || !password}
-          className="w-full px-4 py-2 bg-foreground text-background rounded-md disabled:opacity-50"
+          className="w-full rounded-md bg-foreground px-4 py-2 text-background disabled:opacity-50"
         >
           {loading ? "Verifying..." : "Login"}
         </button>

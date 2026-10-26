@@ -1,38 +1,28 @@
+import "server-only";
 import {
+  DEFAULT_FOOTER_SIGNATURE_LIMIT,
   FOOTER_SIGNATURE_DATA_PREFIX,
   footerSignatureRecord,
+  type FooterResult,
   type FooterSignatureInput,
   type FooterSignatureRecord,
   type FooterSignatureUpdateInput,
 } from "~/lib/footer-signature";
-import { getFooterSignatureLimit } from "~/lib/footer-signature-config";
-import { hasRedis, redis } from "~/lib/redis";
+import { redis } from "~/lib/redis";
 
 const countKey = "footer:signatures:count";
 const idsKey = "footer:signatures:ids";
+const limitKey = "footer:signatures:limit";
 const keyPrefix = "footer:signature:";
-
-export type FooterResult<T> =
-  | {
-      ok: true;
-      data: T;
-    }
-  | {
-      ok: false;
-      status: number;
-      message: string;
-    };
 
 function key(id: string) {
   return `${keyPrefix}${id}`;
 }
 
 function extractAspect(svg: string): number {
-  const decoded = (() => {
-    if (!svg.startsWith(FOOTER_SIGNATURE_DATA_PREFIX)) return svg;
-    const body = svg.slice(FOOTER_SIGNATURE_DATA_PREFIX.length).trim();
-    return Buffer.from(body, "base64").toString("utf8");
-  })();
+  const decoded = svg.startsWith(FOOTER_SIGNATURE_DATA_PREFIX)
+    ? Buffer.from(svg.slice(FOOTER_SIGNATURE_DATA_PREFIX.length).trim(), "base64").toString("utf8")
+    : svg;
   const viewBox = decoded.match(/viewBox=["']([^"']+)["']/i);
   if (viewBox?.[1]) {
     const parts = viewBox[1].split(/\s+/).map(Number);
@@ -46,17 +36,21 @@ function extractAspect(svg: string): number {
   return 1;
 }
 
-function createError(status: number, message: string): FooterResult<never> {
-  return {
-    ok: false,
-    status,
-    message,
-  };
+function fail(message: string): FooterResult<never> {
+  return { ok: false, message };
+}
+
+export async function getFooterSignatureLimit(): Promise<number> {
+  const value = await redis.get<number>(limitKey);
+
+  return typeof value === "number" && value > 0 ? value : DEFAULT_FOOTER_SIGNATURE_LIMIT;
+}
+
+export async function setFooterSignatureLimit(limit: number): Promise<void> {
+  await redis.set(limitKey, limit);
 }
 
 export async function listFooterSignatures(): Promise<FooterSignatureRecord[]> {
-  if (!hasRedis()) return [];
-
   const ids = await redis.lrange<string>(idsKey, 0, -1);
 
   if (!Array.isArray(ids) || !ids.length) return [];
@@ -66,26 +60,20 @@ export async function listFooterSignatures(): Promise<FooterSignatureRecord[]> {
   return rows.flatMap((row) => {
     const item = footerSignatureRecord.safeParse(row);
 
-    if (!item.success) return [];
-
-    return item.data;
+    return item.success ? item.data : [];
   });
 }
 
 export async function createFooterSignature(
   input: FooterSignatureInput,
 ): Promise<FooterResult<FooterSignatureRecord>> {
-  if (!hasRedis()) {
-    return createError(503, "Upstash Redis is not configured");
-  }
-
   const aspect = extractAspect(input.svg);
 
   const [next, limit] = await Promise.all([redis.incr(countKey), getFooterSignatureLimit()]);
 
   if (next > limit) {
     await redis.decr(countKey);
-    return createError(409, `The list is full. Only ${limit} signatures are allowed.`);
+    return fail(`The list is full. Only ${limit} signatures are allowed.`);
   }
 
   const slug = input.name
@@ -109,84 +97,53 @@ export async function createFooterSignature(
   } catch {
     await redis.del(key(item.id));
     await redis.decr(countKey);
-    return createError(500, "Unable to save the signature");
+    return fail("Unable to save the signature");
   }
 
-  return {
-    ok: true,
-    data: item,
-  };
+  return { ok: true, data: item };
 }
 
 export async function deleteFooterSignature(id: string): Promise<FooterResult<void>> {
-  if (!hasRedis()) {
-    return createError(503, "Upstash Redis is not configured");
-  }
-
   const existing = await redis.get(key(id));
-  if (!existing) {
-    return createError(404, "Signature not found");
-  }
+  if (!existing) return fail("Signature not found");
 
   try {
     await redis.lrem(idsKey, 1, id);
     await redis.del(key(id));
     await redis.decr(countKey);
   } catch {
-    return createError(500, "Unable to delete the signature");
+    return fail("Unable to delete the signature");
   }
 
-  return {
-    ok: true,
-    data: undefined,
-  };
+  return { ok: true, data: undefined };
 }
 
 export async function updateFooterSignature(
   id: string,
   updates: FooterSignatureUpdateInput,
 ): Promise<FooterResult<FooterSignatureRecord>> {
-  if (!hasRedis()) {
-    return createError(503, "Upstash Redis is not configured");
-  }
-
-  const existing = await redis.get<FooterSignatureRecord>(key(id));
-  if (!existing) {
-    return createError(404, "Signature not found");
-  }
+  const existing = await redis.get(key(id));
+  if (!existing) return fail("Signature not found");
 
   const parsed = footerSignatureRecord.safeParse(existing);
-  if (!parsed.success) {
-    return createError(500, "Invalid signature data");
-  }
+  if (!parsed.success) return fail("Invalid signature data");
 
-  const updated = footerSignatureRecord.parse({
-    ...parsed.data,
-    ...updates,
-  });
+  const updated = footerSignatureRecord.parse({ ...parsed.data, ...updates });
 
   try {
     await redis.set(key(id), updated);
   } catch {
-    return createError(500, "Unable to update the signature");
+    return fail("Unable to update the signature");
   }
 
-  return {
-    ok: true,
-    data: updated,
-  };
+  return { ok: true, data: updated };
 }
 
 export async function reorderFooterSignatures(ids: string[]): Promise<FooterResult<void>> {
-  if (!hasRedis()) {
-    return createError(503, "Upstash Redis is not configured");
-  }
+  const current = new Set(await redis.lrange<string>(idsKey, 0, -1));
 
-  const current = await redis.lrange<string>(idsKey, 0, -1);
-  const currentSet = new Set(current);
-
-  if (ids.length !== currentSet.size || !ids.every((id) => currentSet.has(id))) {
-    return createError(400, "Submitted IDs must exactly match the current signature set");
+  if (ids.length !== current.size || !ids.every((id) => current.has(id))) {
+    return fail("Submitted IDs must exactly match the current signature set");
   }
 
   await redis.del(idsKey);

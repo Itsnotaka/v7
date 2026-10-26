@@ -2,7 +2,7 @@
 
 import { Cambio } from "cambio";
 import { motion, type MotionValue, useReducedMotion, useScroll, useTransform } from "motion/react";
-import { useCallback, useRef, useState } from "react";
+import { useRef, useState } from "react";
 
 const COLUMNS = 7;
 const ROWS = 4;
@@ -25,13 +25,13 @@ function PhotoCell({ reduce, scrollYProgress, photo, index }: PhotoCellProps) {
   const [popup, setPopup] = useState(photo.thumbnail);
   const preloaded = useRef(false);
 
-  const preload = useCallback(() => {
+  const preload = () => {
     if (preloaded.current) return;
     preloaded.current = true;
     const img = new Image();
     img.onload = () => setPopup(photo.full);
     img.src = photo.full;
-  }, [photo.full]);
+  };
 
   const column = index % COLUMNS;
   const depth = Math.abs(column - CENTER);
@@ -129,7 +129,7 @@ export function PhotosPage({ photos }: { photos: Photo[] }) {
   );
 
   const body = reduce ? (
-    <div ref={targetRef} className="px-3 pb-6 pt-6">
+    <div ref={targetRef} className="px-3 pt-6 pb-6">
       {grid}
     </div>
   ) : (

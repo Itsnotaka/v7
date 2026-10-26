@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { Mist } from "./mist";
+import { Prism } from "~/components/prism";
 
 export const metadata: Metadata = {
   title: "Mist",
@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 export default function Page() {
   return (
     <main className="fixed inset-0 z-10">
-      <Mist className="h-full" />
+      <Prism className="h-full" />
     </main>
   );
 }

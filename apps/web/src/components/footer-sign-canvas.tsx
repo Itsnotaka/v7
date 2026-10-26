@@ -10,19 +10,21 @@ export interface FooterSignCanvasHandle {
   clear: () => void;
 }
 
-export function FooterSignCanvas(props: {
+export function FooterSignCanvas({
+  ref: handle,
+  onChange,
+}: {
   ref?: React.Ref<FooterSignCanvasHandle>;
   onChange: (value: FooterSignatureMark | null) => void;
 }) {
   const { resolvedTheme } = useTheme();
-  const onChange = props.onChange;
   const frame = useRef<HTMLDivElement | null>(null);
   const ref = useRef<HTMLCanvasElement | null>(null);
   const pad = useRef<SignaturePad | null>(null);
   const data = useRef<PointGroup[]>([]);
   const ink = resolvedTheme === "dark" ? "#f7f3ea" : "#151823";
 
-  useImperativeHandle(props.ref, () => ({
+  useImperativeHandle(handle, () => ({
     clear() {
       pad.current?.clear();
       data.current = [];
@@ -113,7 +115,7 @@ export function FooterSignCanvas(props: {
       <canvas
         ref={ref}
         data-vaul-no-drag
-        className="block aspect-[2/1] w-full touch-none select-none bg-background"
+        className="block aspect-[2/1] w-full touch-none bg-background select-none"
       />
     </div>
   );

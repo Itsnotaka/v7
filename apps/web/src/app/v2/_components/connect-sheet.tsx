@@ -1,12 +1,10 @@
-"use client";
-
 import { Dot, Label, Text, theme } from "@v7/ui";
 import { resume } from "@workspace/data";
 import { cn } from "cn";
 
-import { Sheet } from "./sheet";
+import { name } from "~/app/v3/_lib/site";
 
-const displayName = `${resume.preferredName ?? resume.name.split(" ").at(0)} ${resume.name.split(" ").at(-1)}`;
+import { Sheet } from "./sheet";
 
 const links = [
   { name: "Email", url: `mailto:${resume.email}` },
@@ -44,7 +42,7 @@ export function ConnectSheet({ children }: { children: React.ReactNode }) {
     <Sheet side="right" title="Connect" label="connect" trigger={children}>
       <div className="px-5 py-8 sm:px-6">
         <Text as="p" variant="heading">
-          {displayName} is a {resume.title.toLowerCase()} based in {resume.location}.
+          {name} is a {resume.title.toLowerCase()} based in {resume.location}.
         </Text>
         <Text as="p" variant="body" className="mt-4 text-muted-foreground">
           {resume.about} Feel free to get in touch for work, or if you just want to talk about agent

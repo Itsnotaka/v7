@@ -16,32 +16,23 @@ export function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const resolved = await params;
-  const posts = getWritingPosts();
-  const exists = posts.some((p) => p.slug === resolved.slug);
-  if (!exists) return {};
-  const { meta } = await getWritingContent(resolved.slug);
-  return { title: meta.title, description: meta.excerpt };
+  const { slug } = await params;
+  const post = getWritingPosts().find((p) => p.slug === slug);
+
+  return post ? { title: post.title, description: post.excerpt } : {};
 }
 
 export default async function WritingPage({ params }: Props) {
-  const resolved = await params;
-  const posts = getWritingPosts();
-  const exists = posts.some((p) => p.slug === resolved.slug);
-  if (!exists) notFound();
+  const { slug } = await params;
+  if (!getWritingPosts().some((p) => p.slug === slug)) notFound();
 
-  const { content, meta } = await getWritingContent(resolved.slug);
-
-  const { content: rendered } = await compileMDX({
-    source: content,
-    components,
-  });
-
+  const { content, meta } = await getWritingContent(slug);
+  const { content: rendered } = await compileMDX({ source: content, components });
   const headings = extractHeadings(content);
 
   return (
     <PageSection id="top">
-      <header className="col-span-8 tablet:col-span-6 tablet:col-start-2 flex flex-col gap-2 pb-6 animate-article-enter">
+      <header className="animate-article-enter col-span-8 flex flex-col gap-2 pb-6 tablet:col-span-6 tablet:col-start-2">
         <PageCaption>
           {new Date(meta.date).toLocaleDateString("en-US", {
             year: "numeric",
@@ -54,14 +45,14 @@ export default async function WritingPage({ params }: Props) {
       </header>
 
       <article
-        className="col-span-8 tablet:col-span-6 tablet:col-start-2 animate-article-enter"
+        className="animate-article-enter col-span-8 tablet:col-span-6 tablet:col-start-2"
         style={{ animationDelay: "80ms" }}
       >
         {rendered}
       </article>
 
       <div
-        className="col-span-8 tablet:col-span-6 tablet:col-start-2 flex items-center justify-between border-t border-border pt-6 mt-4 animate-article-enter"
+        className="animate-article-enter col-span-8 mt-4 flex items-center justify-between border-t border-border pt-6 tablet:col-span-6 tablet:col-start-2"
         style={{ animationDelay: "240ms" }}
       >
         <Link href="/" className="text-sm text-foreground/80 underline underline-offset-2">

@@ -4,6 +4,7 @@ import { IconSubscriptionTick1 } from "@central-icons-react/round-outlined-radiu
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
+import { fetchSignatures, signaturesKey } from "~/components/footer-signature-list";
 import { FooterSignaturePreview } from "~/components/footer-signature-preview";
 import {
   FOOTER_SIGNATURE_HEIGHT,
@@ -17,75 +18,14 @@ import {
   type FooterSignatureRecord,
   type FooterSignatureResponse,
   type FooterSignatureUpdateInput,
+  unwrap,
 } from "~/lib/footer-signature";
-
-async function fetchSignatures(): Promise<FooterSignatureResponse> {
-  const res = await fetch("/api/footer-signatures");
-  if (!res.ok) throw new Error("Failed to fetch signatures");
-  return res.json();
-}
-
-async function deleteSignature(id: string, password: string) {
-  const res = await fetch(`/api/footer-signatures/${id}`, {
-    method: "DELETE",
-    headers: { Authorization: `Bearer ${password}` },
-  });
-  if (!res.ok) {
-    const data = await res.json();
-    throw new Error(data.error || "Failed to delete signature");
-  }
-}
-
-async function updateSignature(
-  id: string,
-  value: FooterSignatureUpdateInput,
-  password: string,
-): Promise<FooterSignatureRecord> {
-  const res = await fetch(`/api/footer-signatures/${id}`, {
-    method: "PATCH",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${password}`,
-    },
-    body: JSON.stringify(value),
-  });
-  if (!res.ok) {
-    const data = await res.json();
-    throw new Error(data.error || "Failed to update signature");
-  }
-  return res.json();
-}
-
-async function saveLimit(limit: number, password: string) {
-  const res = await fetch("/api/footer-signatures/limit", {
-    method: "PUT",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${password}`,
-    },
-    body: JSON.stringify({ limit }),
-  });
-  if (!res.ok) {
-    const data = await res.json();
-    throw new Error(data.error || "Failed to update limit");
-  }
-  return res.json() as Promise<{ limit: number }>;
-}
-
-async function saveOrder(ids: string[], password: string) {
-  const res = await fetch("/api/footer-signatures/order", {
-    method: "PUT",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${password}`,
-    },
-    body: JSON.stringify({ ids }),
-  });
-  if (!res.ok) {
-    const data = await res.json();
-    throw new Error(data.error || "Failed to update order");
-  }
-}
+import {
+  deleteSignature,
+  reorderSignatures,
+  setSignatureLimit,
+  updateSignature,
+} from "~/lib/footer-signature-actions";
 
 function formatDate(ts: number) {
   return new Date(ts).toLocaleDateString("en-US", {
@@ -111,17 +51,17 @@ function removeItem(
   return { ...old, items: old.items.filter((row) => row.id !== id) };
 }
 
-function LimitControl(props: { limit: number; password: string }) {
+function LimitControl(props: { limit: number }) {
   const queryClient = useQueryClient();
   const [draft, setDraft] = useState(String(props.limit));
 
   const mutation = useMutation({
-    mutationFn: (value: number) => saveLimit(value, props.password),
-    onSuccess: (result) => {
-      queryClient.setQueryData<FooterSignatureResponse>(["footer-signatures"], (old) =>
-        old ? { ...old, limit: result.limit } : undefined,
+    mutationFn: async (value: number) => unwrap(await setSignatureLimit(value)),
+    onSuccess: (limit) => {
+      queryClient.setQueryData<FooterSignatureResponse>(signaturesKey, (old) =>
+        old ? { ...old, limit } : undefined,
       );
-      void queryClient.invalidateQueries({ queryKey: ["footer-signatures"] });
+      void queryClient.invalidateQueries({ queryKey: signaturesKey });
     },
   });
 
@@ -165,17 +105,17 @@ function move<T>(arr: T[], from: number, to: number): T[] {
   return next;
 }
 
-function ReorderPanel(props: { items: FooterSignatureRecord[]; password: string }) {
+function ReorderPanel(props: { items: FooterSignatureRecord[] }) {
   const queryClient = useQueryClient();
   const [order, setOrder] = useState<FooterSignatureRecord[] | null>(null);
   const active = order !== null;
   const display = order ?? props.items;
 
   const mutation = useMutation({
-    mutationFn: (ids: string[]) => saveOrder(ids, props.password),
+    mutationFn: async (ids: string[]) => unwrap(await reorderSignatures(ids)),
     onSuccess: () => {
       setOrder(null);
-      void queryClient.invalidateQueries({ queryKey: ["footer-signatures"] });
+      void queryClient.invalidateQueries({ queryKey: signaturesKey });
     },
   });
 
@@ -278,7 +218,7 @@ function Range(props: {
   );
 }
 
-function SignatureCard(props: { signature: FooterSignatureRecord; password: string }) {
+function SignatureCard(props: { signature: FooterSignatureRecord }) {
   const queryClient = useQueryClient();
   const [name, setName] = useState(props.signature.name);
   const [scale, setScale] = useState(props.signature.scale);
@@ -296,32 +236,32 @@ function SignatureCard(props: { signature: FooterSignatureRecord; password: stri
     y !== props.signature.y;
 
   const apply = useMutation({
-    mutationFn: (value: FooterSignatureUpdateInput) =>
-      updateSignature(props.signature.id, value, props.password),
+    mutationFn: async (value: FooterSignatureUpdateInput) =>
+      unwrap(await updateSignature(props.signature.id, value)),
     onSuccess: (item) => {
-      queryClient.setQueryData<FooterSignatureResponse>(["footer-signatures"], (old) =>
+      queryClient.setQueryData<FooterSignatureResponse>(signaturesKey, (old) =>
         replaceItem(old, item),
       );
     },
   });
 
   const verify = useMutation({
-    mutationFn: (value: boolean) =>
-      updateSignature(props.signature.id, { verified: value }, props.password),
+    mutationFn: async (value: boolean) =>
+      unwrap(await updateSignature(props.signature.id, { verified: value })),
     onSuccess: (item) => {
-      queryClient.setQueryData<FooterSignatureResponse>(["footer-signatures"], (old) =>
+      queryClient.setQueryData<FooterSignatureResponse>(signaturesKey, (old) =>
         replaceItem(old, item),
       );
     },
   });
 
   const remove = useMutation({
-    mutationFn: () => deleteSignature(props.signature.id, props.password),
+    mutationFn: async () => unwrap(await deleteSignature(props.signature.id)),
     onSuccess: () => {
-      queryClient.setQueryData<FooterSignatureResponse>(["footer-signatures"], (old) =>
+      queryClient.setQueryData<FooterSignatureResponse>(signaturesKey, (old) =>
         removeItem(old, props.signature.id),
       );
-      void queryClient.invalidateQueries({ queryKey: ["footer-signatures"] });
+      void queryClient.invalidateQueries({ queryKey: signaturesKey });
     },
   });
 
@@ -332,7 +272,7 @@ function SignatureCard(props: { signature: FooterSignatureRecord; password: stri
   return (
     <div className="grid gap-4 rounded-lg border bg-card p-4">
       <div className="flex items-center justify-between gap-3">
-        <div className="min-w-0 flex items-center gap-2">
+        <div className="flex min-w-0 items-center gap-2">
           {props.signature.verified ? (
             <IconSubscriptionTick1 className="h-4 w-4 flex-shrink-0 text-blue-500" />
           ) : null}
@@ -511,10 +451,10 @@ function SignatureCard(props: { signature: FooterSignatureRecord; password: stri
   );
 }
 
-export function AdminSignatureDashboard(props: { password: string }) {
+export function AdminSignatureDashboard() {
   const { data, isLoading, error } = useQuery({
     queryFn: fetchSignatures,
-    queryKey: ["footer-signatures"],
+    queryKey: signaturesKey,
     staleTime: 30_000,
   });
 
@@ -548,9 +488,9 @@ export function AdminSignatureDashboard(props: { password: string }) {
         </span>
       </div>
 
-      {limit > 0 ? <LimitControl key={limit} limit={limit} password={props.password} /> : null}
+      {limit > 0 ? <LimitControl key={limit} limit={limit} /> : null}
 
-      {items.length > 1 ? <ReorderPanel items={items} password={props.password} /> : null}
+      {items.length > 1 ? <ReorderPanel items={items} /> : null}
 
       {items.length === 0 ? (
         <p className="text-muted-foreground">No signatures found.</p>
@@ -560,7 +500,6 @@ export function AdminSignatureDashboard(props: { password: string }) {
             <SignatureCard
               key={`${signature.id}:${signature.name}:${signature.scale}:${signature.x}:${signature.y}:${signature.verified}`}
               signature={signature}
-              password={props.password}
             />
           ))}
         </div>

@@ -4,34 +4,24 @@ import type * as React from "react";
 import { Analytics } from "@vercel/analytics/next";
 import { DialRoot } from "dialkit";
 import localFont from "next/font/local";
-import Script from "next/script";
 
 import "../styles/globals.css";
 import "dialkit/styles.css";
 
 import { FooterBoard } from "~/components/footer-board";
+import { FooterBoardGate } from "~/components/footer-board-gate";
 import { Providers } from "~/components/providers";
 
+const title = "Daniel — Product Designer";
+const description =
+  "Product Designer pursuing MS in Computer Engineering at NYU. Building thoughtful interfaces and systems.";
+
 export const metadata: Metadata = {
-  title: {
-    default: "Daniel — Product Designer",
-    template: "%s | Daniel",
-  },
-  description:
-    "Product Designer pursuing MS in Computer Engineering at NYU. Building thoughtful interfaces and systems.",
+  title: { default: title, template: "%s | Daniel" },
+  description,
   metadataBase: new URL("https://nameisdaniel.com"),
-  openGraph: {
-    title: "Daniel — Product Designer",
-    description:
-      "Product Designer pursuing MS in Computer Engineering at NYU. Building thoughtful interfaces and systems.",
-    type: "website",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Daniel — Product Designer",
-    description:
-      "Product Designer pursuing MS in Computer Engineering at NYU. Building thoughtful interfaces and systems.",
-  },
+  openGraph: { title, description, type: "website" },
+  twitter: { card: "summary_large_image" },
 };
 
 const sans = localFont({
@@ -97,20 +87,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       suppressHydrationWarning
       className={`${sans.variable} ${mono.variable} ${semiMono.variable}`}
     >
-      <head>
-        {process.env.NODE_ENV === "development" && (
-          <Script
-            src="//unpkg.com/react-grab@0.1.48/dist/index.global.js"
-            crossOrigin="anonymous"
-            strategy="beforeInteractive"
-          />
-        )}
-      </head>
       <body className="antialiased">
         <Providers>
           <div className="isolate">
             {children}
-            <FooterBoard />
+            <FooterBoardGate>
+              <FooterBoard />
+            </FooterBoardGate>
           </div>
           <DialRoot />
           <Analytics />

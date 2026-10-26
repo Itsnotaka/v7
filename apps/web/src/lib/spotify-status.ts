@@ -28,21 +28,7 @@ export type SpotifyState = {
 async function loadCache(connected: boolean): Promise<SpotifyState> {
   const track = await getTrack();
 
-  if (!track) {
-    return {
-      connected,
-      playing: false,
-      source: "none",
-      track: null,
-    };
-  }
-
-  return {
-    connected,
-    playing: false,
-    source: "cache",
-    track,
-  };
+  return { connected, playing: false, source: track ? "cache" : "none", track };
 }
 
 async function loadAccess(refreshToken: string): Promise<Result<string>> {
@@ -71,15 +57,7 @@ async function loadAccess(refreshToken: string): Promise<Result<string>> {
     await setRefresh(rotated);
   }
 
-  const saved = await setAccess(next.data.access, next.data.expiresIn);
-
-  if (!saved) {
-    return {
-      ok: false,
-      status: 503,
-      message: "Unable to persist Spotify access token",
-    };
-  }
+  await setAccess(next.data.access, next.data.expiresIn);
 
   return {
     ok: true,
@@ -115,11 +93,7 @@ export async function getSpotifyState(): Promise<SpotifyState> {
     cache: "no-store",
   });
 
-  if (res.status === 204) {
-    return loadCache(true);
-  }
-
-  if (!res.ok) {
+  if (res.status === 204 || !res.ok) {
     return loadCache(true);
   }
 

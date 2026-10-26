@@ -1,3 +1,6 @@
+import "server-only";
+import { NextResponse } from "next/server";
+
 import { env } from "~/env";
 import { redis } from "~/lib/redis";
 
@@ -119,10 +122,6 @@ async function token(body: URLSearchParams): Promise<Result<Token>> {
   };
 }
 
-export function hasSpotify() {
-  return Boolean(spotify.id && spotify.secret);
-}
-
 export function authorize(state: string, redirect: string) {
   const query = new URLSearchParams({
     client_id: spotify.id,
@@ -163,8 +162,6 @@ export function valid(access: Access) {
 }
 
 export async function getRefresh() {
-  if (!redis) return null;
-
   const data = await redis.get<string>(refreshKey);
 
   if (typeof data !== "string") return null;
@@ -173,16 +170,10 @@ export async function getRefresh() {
 }
 
 export async function setRefresh(refresh: string) {
-  if (!redis) return false;
-
   await redis.set(refreshKey, refresh);
-
-  return true;
 }
 
 export async function getAccess() {
-  if (!redis) return null;
-
   const data = await redis.get<Access>(accessKey);
 
   if (!data || typeof data.token !== "string" || typeof data.expiresAt !== "number") return null;
@@ -191,8 +182,6 @@ export async function getAccess() {
 }
 
 export async function setAccess(access: string, expiresIn: number) {
-  if (!redis) return null;
-
   const ttl = Math.max(1, expiresIn - accessBuffer);
   const data: Access = {
     token: access,
@@ -205,8 +194,6 @@ export async function setAccess(access: string, expiresIn: number) {
 }
 
 export async function getTrack() {
-  if (!redis) return null;
-
   const data = await redis.get<Track>(trackKey);
 
   if (
@@ -226,11 +213,7 @@ export async function getTrack() {
 }
 
 export async function setTrack(track: Track) {
-  if (!redis) return false;
-
   await redis.set(trackKey, track, { ex: trackTtl });
-
-  return true;
 }
 
 export function normalize(item: Item | null | undefined): Track | null {
@@ -255,4 +238,17 @@ export function normalize(item: Item | null | undefined): Track | null {
     url,
     image,
   };
+}
+
+/** Responses from the OAuth routes must never be cached. */
+export function fresh(response: NextResponse) {
+  response.headers.set("Cache-Control", "no-store, no-cache, must-revalidate, proxy-revalidate");
+  response.headers.set("Pragma", "no-cache");
+  response.headers.set("Expires", "0");
+
+  return response;
+}
+
+export function fail(message: string, status: number) {
+  return fresh(NextResponse.json({ error: message }, { status }));
 }
