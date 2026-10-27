@@ -55,7 +55,7 @@ function Pill(props: { active?: boolean; children: string }) {
 function Status(props: { tone: string; children: string }) {
   return (
     <span
-      className={`inline-flex items-center whitespace-nowrap rounded-full px-2 py-0.5 text-2xs font-medium ${props.tone}`}
+      className={`inline-flex items-center rounded-full px-2 py-0.5 text-2xs font-medium whitespace-nowrap ${props.tone}`}
     >
       {props.children}
     </span>
@@ -71,7 +71,7 @@ function TrustAccess() {
             <p className="text-xs font-medium text-foreground">Trust Access</p>
             <p className="text-2xs text-muted-foreground">Manage external documentation access</p>
           </div>
-          <span className="rounded-full border border-border bg-muted px-2 py-1 text-2xs text-muted-foreground whitespace-nowrap">
+          <span className="rounded-full border border-border bg-muted px-2 py-1 text-2xs whitespace-nowrap text-muted-foreground">
             Live
           </span>
         </div>
@@ -81,14 +81,14 @@ function TrustAccess() {
             <Pill active>Requests</Pill>
             <Pill>Grants</Pill>
           </div>
-          <span className="text-2xs text-muted-foreground whitespace-nowrap">12 open</span>
+          <span className="text-2xs whitespace-nowrap text-muted-foreground">12 open</span>
         </div>
 
         <div className="flex items-center gap-2 border-b border-border px-3 py-2">
           <div className="flex-1 rounded-sm bg-background px-2.5 py-2 text-2xs text-muted-foreground ring ring-border">
             Search name, email, or company
           </div>
-          <div className="rounded-sm bg-background px-2.5 py-2 text-2xs text-muted-foreground whitespace-nowrap ring ring-border">
+          <div className="rounded-sm bg-background px-2.5 py-2 text-2xs whitespace-nowrap text-muted-foreground ring ring-border">
             All
           </div>
         </div>
@@ -96,8 +96,8 @@ function TrustAccess() {
         <div className="border-b border-border px-3 py-1.5">
           <div className="flex items-center gap-2 text-2xs tracking-wide text-muted-foreground">
             <span className="flex-1 whitespace-nowrap">Identity</span>
-            <span className="w-20 whitespace-nowrap text-right">Status</span>
-            <span className="w-14 whitespace-nowrap text-right">Window</span>
+            <span className="w-20 text-right whitespace-nowrap">Status</span>
+            <span className="w-14 text-right whitespace-nowrap">Window</span>
           </div>
         </div>
 
@@ -112,24 +112,24 @@ function TrustAccess() {
               </div>
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-1.5">
-                  <p className="truncate whitespace-nowrap text-xs font-medium text-foreground">
+                  <p className="truncate text-xs font-medium whitespace-nowrap text-foreground">
                     {row.name}
                   </p>
-                  <span className="truncate whitespace-nowrap text-2xs text-muted-foreground">
+                  <span className="truncate text-2xs whitespace-nowrap text-muted-foreground">
                     {row.company}
                   </span>
                 </div>
-                <p className="truncate whitespace-nowrap text-2xs text-muted-foreground">
+                <p className="truncate text-2xs whitespace-nowrap text-muted-foreground">
                   {row.email}
                 </p>
-                <p className="truncate whitespace-nowrap pt-1 text-2xs text-foreground/70">
+                <p className="truncate pt-1 text-2xs whitespace-nowrap text-foreground/70">
                   {row.purpose}
                 </p>
               </div>
               <div className="flex w-20 justify-end">
                 <Status tone={row.tone}>{row.status}</Status>
               </div>
-              <div className="w-14 whitespace-nowrap pt-0.5 text-right text-2xs text-muted-foreground">
+              <div className="w-14 pt-0.5 text-right text-2xs whitespace-nowrap text-muted-foreground">
                 {row.expiry}
               </div>
             </div>
@@ -141,7 +141,7 @@ function TrustAccess() {
             <span className="whitespace-nowrap">2 pending review</span>
             <span className="whitespace-nowrap">1 signed today</span>
           </div>
-          <span className="rounded-md bg-background px-2 py-1 text-2xs text-foreground whitespace-nowrap">
+          <span className="rounded-md bg-background px-2 py-1 text-2xs whitespace-nowrap text-foreground">
             Approve &amp; send NDA
           </span>
         </div>
@@ -153,7 +153,7 @@ function TrustAccess() {
 function Field(props: { label: string; value: string; hint?: string }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <label className="text-2xs tracking-wide text-muted-foreground whitespace-nowrap">
+      <label className="text-2xs tracking-wide whitespace-nowrap text-muted-foreground">
         {props.label}
       </label>
       <div className="rounded-sm bg-background px-3 py-3 ring ring-border">
@@ -170,12 +170,12 @@ function Onboarding() {
       <div className="rounded-sm bg-card ring ring-border">
         <div className="flex items-center justify-between border-b border-border px-4 py-3">
           <div className="flex items-center gap-2">
-            <span className="rounded-full bg-primary/10 px-2 py-1 text-2xs font-medium text-primary whitespace-nowrap">
+            <span className="rounded-full bg-primary/10 px-2 py-1 text-2xs font-medium whitespace-nowrap text-primary">
               Step 3
             </span>
-            <span className="text-2xs text-muted-foreground whitespace-nowrap">of 8</span>
+            <span className="text-2xs whitespace-nowrap text-muted-foreground">of 8</span>
           </div>
-          <span className="text-2xs text-muted-foreground whitespace-nowrap">
+          <span className="text-2xs whitespace-nowrap text-muted-foreground">
             Personalized by AI
           </span>
         </div>
@@ -209,7 +209,7 @@ function Onboarding() {
           </div>
 
           <div className="rounded-sm bg-muted/50 p-3 ring ring-border">
-            <p className="text-2xs tracking-wide text-muted-foreground whitespace-nowrap">
+            <p className="text-2xs tracking-wide whitespace-nowrap text-muted-foreground">
               Suggested frameworks
             </p>
             <div className="flex flex-wrap gap-1.5 pt-2">
@@ -227,10 +227,10 @@ function Onboarding() {
         </div>
 
         <div className="flex items-center justify-between border-t border-border px-4 py-3">
-          <span className="rounded-sm bg-background px-3 py-2 text-xs text-muted-foreground whitespace-nowrap ring ring-border">
+          <span className="rounded-sm bg-background px-3 py-2 text-xs whitespace-nowrap text-muted-foreground ring ring-border">
             Back
           </span>
-          <span className="rounded-lg bg-primary px-3 py-2 text-xs font-medium text-primary-foreground whitespace-nowrap">
+          <span className="rounded-lg bg-primary px-3 py-2 text-xs font-medium whitespace-nowrap text-primary-foreground">
             Continue
           </span>
         </div>
@@ -250,7 +250,7 @@ function AiPolicyEditor() {
             </span>
             <p className="text-xs font-medium text-foreground">Access Control Policy</p>
           </div>
-          <span className="rounded-sm bg-primary/10 px-2 py-1 text-2xs font-medium text-primary whitespace-nowrap">
+          <span className="rounded-sm bg-primary/10 px-2 py-1 text-2xs font-medium whitespace-nowrap text-primary">
             AI Assistant
           </span>
         </div>
@@ -279,10 +279,10 @@ function AiPolicyEditor() {
 
               <div className="rounded-sm bg-muted/50 p-3 ring ring-border">
                 <div className="flex items-center justify-between">
-                  <p className="text-2xs text-muted-foreground whitespace-nowrap">
+                  <p className="text-2xs whitespace-nowrap text-muted-foreground">
                     Proposed changes
                   </p>
-                  <span className="rounded-full bg-success/10 px-2 py-0.5 text-2xs font-medium text-success whitespace-nowrap">
+                  <span className="rounded-full bg-success/10 px-2 py-0.5 text-2xs font-medium whitespace-nowrap text-success">
                     Completed
                   </span>
                 </div>
@@ -330,7 +330,7 @@ function AiPolicyEditor() {
               <div className="rounded-sm bg-background px-2.5 py-2 ring ring-border">
                 <div className="flex items-center justify-between gap-2">
                   <p className="text-2xs font-medium text-foreground">Policy updates ready</p>
-                  <span className="rounded-full bg-secondary px-2 py-0.5 text-2xs text-muted-foreground whitespace-nowrap">
+                  <span className="rounded-full bg-secondary px-2 py-0.5 text-2xs whitespace-nowrap text-muted-foreground">
                     Drafting
                   </span>
                 </div>
@@ -343,7 +343,7 @@ function AiPolicyEditor() {
                 <p className="text-2xs text-muted-foreground">Ask about this policy...</p>
               </div>
               <div className="flex justify-end">
-                <span className="rounded-sm bg-primary px-2.5 py-1.5 text-2xs font-medium text-primary-foreground whitespace-nowrap">
+                <span className="rounded-sm bg-primary px-2.5 py-1.5 text-2xs font-medium whitespace-nowrap text-primary-foreground">
                   Send
                 </span>
               </div>
@@ -371,12 +371,12 @@ function Investigation() {
       <div className="rounded-sm bg-card ring ring-border">
         <div className="flex items-center justify-between border-b border-border px-3 py-2">
           <div className="flex items-center gap-2">
-            <span className="rounded-sm bg-primary/10 px-2 py-1 text-2xs font-medium text-primary whitespace-nowrap">
+            <span className="rounded-sm bg-primary/10 px-2 py-1 text-2xs font-medium whitespace-nowrap text-primary">
               Session
             </span>
             <p className="text-xs font-medium text-foreground">Auth Latency Spike</p>
           </div>
-          <span className="rounded-full bg-success/10 px-2 py-0.5 text-2xs font-medium text-success whitespace-nowrap">
+          <span className="rounded-full bg-success/10 px-2 py-0.5 text-2xs font-medium whitespace-nowrap text-success">
             Done
           </span>
         </div>
@@ -384,7 +384,7 @@ function Investigation() {
         <div className="border-b border-border px-3 py-2.5">
           <div className="flex items-center justify-between">
             <p className="text-2xs font-medium text-foreground">Webhook trigger</p>
-            <p className="text-2xs text-muted-foreground whitespace-nowrap">2 min ago</p>
+            <p className="text-2xs whitespace-nowrap text-muted-foreground">2 min ago</p>
           </div>
           <div className="mt-1.5 rounded-sm bg-muted/50 px-2.5 py-2 ring ring-border">
             <p className="text-2xs text-foreground/80">
@@ -403,7 +403,7 @@ function Investigation() {
               <span className="text-xs text-muted-foreground/50">&#x203A;</span>
               <div className="size-4 shrink-0 rounded bg-muted" />
               <p className="flex-1 truncate text-2xs text-foreground">{label}</p>
-              <span className="rounded-full bg-success/10 px-1.5 py-0.5 text-[10px] font-medium text-success whitespace-nowrap">
+              <span className="rounded-full bg-success/10 px-1.5 py-0.5 text-[10px] font-medium whitespace-nowrap text-success">
                 Complete
               </span>
             </div>
@@ -426,7 +426,7 @@ function Monitoring() {
       <div className="rounded-sm bg-card ring ring-border">
         <div className="flex items-center justify-between border-b border-border px-3 py-2">
           <p className="text-xs font-medium text-foreground">Monitoring Agents</p>
-          <span className="text-2xs text-muted-foreground whitespace-nowrap">3 active</span>
+          <span className="text-2xs whitespace-nowrap text-muted-foreground">3 active</span>
         </div>
 
         <div className="flex flex-col">
@@ -461,15 +461,15 @@ function Monitoring() {
           <div className="grid grid-cols-3 gap-2">
             <div className="rounded-sm bg-background px-2 py-2 ring ring-border">
               <p className="text-[10px] text-muted-foreground">Availability</p>
-              <p className="pt-0.5 text-xs font-mono font-medium text-foreground">99.97%</p>
+              <p className="pt-0.5 font-mono text-xs font-medium text-foreground">99.97%</p>
             </div>
             <div className="rounded-sm bg-background px-2 py-2 ring ring-border">
               <p className="text-[10px] text-muted-foreground">Error Budget</p>
-              <p className="pt-0.5 text-xs font-mono font-medium text-warning">12.3%</p>
+              <p className="pt-0.5 font-mono text-xs font-medium text-warning">12.3%</p>
             </div>
             <div className="rounded-sm bg-background px-2 py-2 ring ring-border">
               <p className="text-[10px] text-muted-foreground">Issues</p>
-              <p className="pt-0.5 text-xs font-mono font-medium text-foreground">3 open</p>
+              <p className="pt-0.5 font-mono text-xs font-medium text-foreground">3 open</p>
             </div>
           </div>
         </div>
@@ -484,12 +484,12 @@ function FlowWriting() {
       <div className="rounded-sm bg-card ring ring-border">
         <div className="flex items-center justify-between border-b border-border px-3 py-2">
           <div className="flex items-center gap-2">
-            <span className="rounded-sm bg-primary/10 px-2 py-1 text-2xs font-medium text-primary whitespace-nowrap">
+            <span className="rounded-sm bg-primary/10 px-2 py-1 text-2xs font-medium whitespace-nowrap text-primary">
               Interface
             </span>
             <p className="text-xs font-medium text-foreground">AI Writing Studio</p>
           </div>
-          <span className="rounded-full bg-success/10 px-2 py-0.5 text-2xs font-medium text-success whitespace-nowrap">
+          <span className="rounded-full bg-success/10 px-2 py-0.5 text-2xs font-medium whitespace-nowrap text-success">
             Synced
           </span>
         </div>
@@ -527,7 +527,7 @@ function FlowWriting() {
           <div className="flex flex-col gap-2 px-3 py-3">
             <div className="flex items-center justify-between">
               <p className="text-2xs font-medium text-foreground">Agent</p>
-              <span className="rounded-full bg-primary/10 px-2 py-0.5 text-2xs text-primary whitespace-nowrap">
+              <span className="rounded-full bg-primary/10 px-2 py-0.5 text-2xs whitespace-nowrap text-primary">
                 Active
               </span>
             </div>
@@ -604,7 +604,7 @@ function OpenParadigm() {
         <div className="flex flex-col">
           <div className="flex items-center justify-between border-b border-border px-2.5 py-2">
             <p className="truncate text-2xs font-medium text-foreground">Series A Pipeline</p>
-            <span className="rounded-sm bg-primary px-2 py-1 text-2xs font-medium text-primary-foreground whitespace-nowrap">
+            <span className="rounded-sm bg-primary px-2 py-1 text-2xs font-medium whitespace-nowrap text-primary-foreground">
               Enrich
             </span>
           </div>
@@ -682,7 +682,7 @@ function PartykitDemo() {
             {peers.map((peer) => (
               <span
                 key={peer}
-                className="rounded-full bg-primary/10 px-2 py-1 text-2xs font-medium text-primary whitespace-nowrap"
+                className="rounded-full bg-primary/10 px-2 py-1 text-2xs font-medium whitespace-nowrap text-primary"
               >
                 {peer}
               </span>

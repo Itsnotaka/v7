@@ -16,9 +16,11 @@ import {
   Section,
   SectionHeading,
 } from "~/components/page-shell";
+import { markdownUrl } from "~/lib/llms";
 
 export const metadata: Metadata = {
   title: "About",
+  alternates: { types: { "text/markdown": markdownUrl(["about"]) } },
 };
 
 const groups = getWebsiteTimeline();

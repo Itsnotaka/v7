@@ -54,7 +54,20 @@ export type FooterSignatureInput = z.infer<typeof footerSignatureInput>;
 export type FooterSignatureRecord = z.infer<typeof footerSignatureRecord>;
 export type FooterSignatureMark = Pick<FooterSignatureInput, "svg">;
 export type FooterSignatureUpdateInput = z.infer<typeof footerSignatureUpdateInput>;
-export type FooterSignatureResponse = { items: FooterSignatureRecord[]; limit: number };
+/** What the browser gets: everything but the SVG, which loads from `footerSignatureSrc`. */
+export type FooterSignature = Omit<FooterSignatureRecord, "svg">;
+export type FooterSignatureResponse = { items: FooterSignature[]; limit: number };
+
+export function toFooterSignature(record: FooterSignatureRecord): FooterSignature {
+  const { svg, ...signature } = record;
+
+  return signature;
+}
+
+/** A signature's SVG never changes after it is saved, so its URL is cached for good. */
+export function footerSignatureSrc(id: string) {
+  return `/api/footer-signatures/${encodeURIComponent(id)}`;
+}
 
 export type FooterResult<T> = { ok: true; data: T } | { ok: false; message: string };
 

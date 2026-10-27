@@ -1,6 +1,6 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "ignorePatterns": ["node_modules", "dist", "next-env.d.ts", ".turbo"],
+  "ignorePatterns": ["node_modules", "dist", "next-env.d.ts", ".turbo", "packages/nyte-ui"],
   "plugins": ["react", "nextjs", "import", "oxc", "react-perf", "typescript"],
   "jsPlugins": ["@shadcn/lint"],
   "settings": {
@@ -8,9 +8,10 @@
       "rootDir": ["apps/web", "apps/cv"]
     },
     "shadcn": {
-      "ui": "@v7/ui/components",
+      "ui": "@nyte-ai/ui",
       "componentImports": ["^~/components/ui(/|$)"],
-      "note": "How-to: rules/tailwind.md."
+      "note": "How-to: rules/tailwind.md.",
+      "themeImports": ["^@nyte-ai/ui/"]
     }
   },
   "env": {
@@ -20,14 +21,7 @@
     "shadcn/no-raw-colors": [
       "warn",
       {
-        "allow": [
-          "text-ui-caption",
-          "text-ui-detail",
-          "text-ui-body",
-          "text-ui-title",
-          "text-ui-heading"
-        ],
-        "message": "Use a theme token for \"{{className}}\". Add --color-* in apps/web/src/styles/theme.css or packages/ui/src/styles/tokens.css. Edition colors go in v3.css or v4.css. Do not add tokens to globals.css. {{suggestions}}"
+        "message": "Use a theme token for \"{{className}}\". Add --color-* in apps/web/src/styles/theme.css. Do not add tokens to globals.css. {{suggestions}}"
       }
     ],
     "shadcn/no-restyle": [
@@ -36,24 +30,8 @@
         "allow": ["layout"],
         "contracts": [
           {
-            "pattern": "^Surface$",
-            "allow": ["layout", "spacing"],
-            "message": {
-              "spacing": "Surface owns tone, ring, and radius. Padding and gap may be passed by the caller.",
-              "default": "Use a Surface tone, or add a variant in {{file}}. Pass layout and spacing only."
-            }
-          },
-          {
             "pattern": "Title$",
-            "allow": [
-              "layout",
-              "typography",
-              "text-ui-caption",
-              "text-ui-detail",
-              "text-ui-body",
-              "text-ui-title",
-              "text-ui-heading"
-            ],
+            "allow": ["layout", "typography"],
             "message": {
               "typography": "{{component}} may set type. Do not recolor it. Use a token or a variant in {{file}}.",
               "default": "Pass layout or typography only. New look: variant in {{file}} ({{variants|none defined}})."
@@ -67,11 +45,17 @@
         }
       }
     ],
-    "shadcn/require-static-classes": "warn"
+    "shadcn/require-static-classes": "warn",
+    "no-unused-vars": [
+      "warn",
+      {
+        "ignoreRestSiblings": true
+      }
+    ]
   },
   "overrides": [
     {
-      "files": ["packages/ui/src/**", "apps/web/src/components/ui/**"],
+      "files": ["apps/web/src/components/ui/**"],
       "rules": {
         "shadcn/no-restyle": "off",
         "shadcn/require-static-classes": "off"

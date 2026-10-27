@@ -44,7 +44,7 @@ function WifiIcon() {
 function BatteryIcon() {
   return (
     <span className="flex items-center">
-      <span className="flex h-[13px] w-[25px] items-center rounded-[4px] border border-current p-[2px] opacity-100 [border-color:color-mix(in_srgb,currentColor_35%,transparent)]">
+      <span className="flex h-[13px] w-[25px] items-center rounded-[4px] border [border-color:color-mix(in_srgb,currentColor_35%,transparent)] border-current p-[2px] opacity-100">
         <span className="h-full w-[75%] rounded-[2px] bg-current" />
       </span>
       <span className="ml-px h-[4px] w-[1.5px] rounded-r-full bg-current opacity-40" />

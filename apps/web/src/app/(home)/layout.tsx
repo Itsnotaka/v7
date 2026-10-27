@@ -1,37 +1,22 @@
-import { cookies } from "next/headers";
-import { Suspense } from "react";
-
 import { Header } from "~/components/header";
 import { PageFrame, PageGrid, PageMain } from "~/components/page-shell";
-import { resolveSiteVariant, type SiteVariant } from "~/lib/site-variant";
-import { VariantProvider } from "~/lib/variant-context";
 
-export default function Layout({ children }: { children: React.ReactNode }) {
+/**
+ * Every public page is prerendered at build time. Live parts (Spotify, the visitor's city, today's
+ * date, footer signatures) load in the browser or come from tagged caches, so the build fails
+ * if a request-time read slips into this tree.
+ */
+export const ensureStatic = "navigation";
+
+export default function Layout({ children }: LayoutProps<"/">) {
   return (
-    <Suspense fallback={<Content initial="human">{children}</Content>}>
-      <Variant>{children}</Variant>
-    </Suspense>
-  );
-}
-
-async function Variant({ children }: { children: React.ReactNode }) {
-  const store = await cookies();
-  const initial = resolveSiteVariant((name) => store.get(name)?.value ?? null) ?? "human";
-
-  return <Content initial={initial}>{children}</Content>;
-}
-
-function Content({ children, initial }: { children: React.ReactNode; initial: SiteVariant }) {
-  return (
-    <VariantProvider initial={initial}>
-      <PageMain>
-        <PageFrame>
-          <PageGrid>
-            <Header />
-            {children}
-          </PageGrid>
-        </PageFrame>
-      </PageMain>
-    </VariantProvider>
+    <PageMain>
+      <PageFrame>
+        <PageGrid>
+          <Header />
+          {children}
+        </PageGrid>
+      </PageFrame>
+    </PageMain>
   );
 }

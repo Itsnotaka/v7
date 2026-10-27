@@ -29,7 +29,7 @@ export function ExperienceMedia(props: Props) {
     return (
       <div
         className={cn(
-          "pointer-events-none flex select-none items-center justify-center",
+          "pointer-events-none flex items-center justify-center select-none",
           props.className,
         )}
         aria-hidden="true"

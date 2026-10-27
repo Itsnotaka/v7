@@ -9,7 +9,6 @@ import "../styles/globals.css";
 import "dialkit/styles.css";
 
 import { FooterBoard } from "~/components/footer-board";
-import { FooterBoardGate } from "~/components/footer-board-gate";
 import { Providers } from "~/components/providers";
 
 const title = "Daniel — Product Designer";
@@ -91,9 +90,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Providers>
           <div className="isolate">
             {children}
-            <FooterBoardGate>
-              <FooterBoard />
-            </FooterBoardGate>
+            <FooterBoard />
           </div>
           <DialRoot />
           <Analytics />

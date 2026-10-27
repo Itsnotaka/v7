@@ -229,8 +229,9 @@ export function normalize(item: Item | null | undefined): Track | null {
       .filter(Boolean)
       .join(", ") || "Unknown Artist";
 
+  // Spotify lists album art largest first; the hero prints it across a whole disc.
   const images = item.album?.images ?? [];
-  const image = images.find((i) => i.width === 64)?.url ?? images.at(-1)?.url ?? null;
+  const image = images[0]?.url ?? null;
 
   return {
     name: item.name,

@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { FooterSignatureList } from "~/components/footer-signature-list";
 import { PageFrame, PageGrid } from "~/components/page-shell";
 import { FOOTER_SIGNATURE_HEIGHT } from "~/lib/footer-signature";
-import { getFooterSignatureLimit, listFooterSignatures } from "~/lib/footer-signatures";
+import { getFooterBoard } from "~/lib/footer-signatures";
 
 function FooterSignatureGap() {
   return (
@@ -22,9 +22,7 @@ function FooterSignatureGap() {
 }
 
 async function FooterSignatures() {
-  const [items, limit] = await Promise.all([listFooterSignatures(), getFooterSignatureLimit()]);
-
-  return <FooterSignatureList initial={{ items, limit }} />;
+  return <FooterSignatureList initial={await getFooterBoard()} />;
 }
 
 export function FooterBoard() {

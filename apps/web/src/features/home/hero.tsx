@@ -1,235 +1,198 @@
-import type { JSX } from "react";
+import type { JSX, ReactNode } from "react";
 
 import { IconEmojiLolDefault } from "@central-icons-react/round-outlined-radius-2-stroke-1.5";
-import { headers } from "next/headers";
-import Image from "next/image";
+import { resume } from "@workspace/data";
+import { getExperienceItems, type ExperienceItem } from "@workspace/data/experiences";
+import { stats } from "@workspace/data/stats";
+import { cn } from "cn";
 import { Suspense } from "react";
 
 import { Section } from "~/components/page-shell";
-import { redis } from "~/lib/redis";
-import { getSpotifyState, type SpotifyState } from "~/lib/spotify-status";
+import { CoffeeBag } from "~/features/home/desk/coffee-bag";
+import { Disc } from "~/features/home/desk/disc";
+import { Floppy, type Plastic } from "~/features/home/desk/floppy";
+import { LiveNow } from "~/features/home/desk/live-now";
+import { NyteBox } from "~/features/home/desk/nyte-box";
+import { Today } from "~/features/home/desk/today";
+import { getWritingContent, getWritingPosts } from "~/lib/content";
 
-const idle = "Not listening to music right now (Which means I am most likely sleeping)";
-const visitKey = "visit:status";
-const names =
-  typeof Intl.DisplayNames === "function"
-    ? new Intl.DisplayNames(["en"], { type: "region" })
-    : null;
-
-function displayName(code: string) {
-  try {
-    return names?.of(code);
-  } catch {
-    return undefined;
-  }
-}
-
-type VisitState = {
-  city: string;
-  country: string;
+/** Shell colour per project. Comp AI, Firetiger, Flow and OpenPoke borrow their product colours. */
+const plastics: Partial<Record<string, Plastic>> = {
+  "comp-ai": "green",
+  firetiger: "orange",
+  partykit: "black",
+  "interface-projects": "cream",
+  openpoke: "blue",
+  "open-paradigm": "graphite",
+  honk: "smoke",
 };
 
-function tidy(value: string) {
-  return Array.from(value)
-    .filter((char) => {
-      const code = char.charCodeAt(0);
-      return code >= 32 && code !== 127;
-    })
-    .join("")
-    .replace(/\s+/g, " ")
-    .trim();
-}
+/** Objects are set down by hand, so each one sits a little off square. */
+const tilts = [-1.4, 0.9, 0.3, -0.7, 1.2, -0.4, 0.6, -1];
 
-function decode(value: string | null) {
-  if (!value) return null;
-
-  const text = tidy(value);
-
-  if (!text) return null;
-
-  const next = text.replace(/\+/g, " ");
-
-  if (!/%[0-9A-Fa-f]{2}/.test(next)) return next;
-
-  try {
-    return tidy(decodeURIComponent(next));
-  } catch {
-    return text;
-  }
-}
-
-function country(value: string | null) {
-  const text = decode(value);
-
-  if (!text) return null;
-  if (!/^[A-Za-z]{2}$/.test(text)) return text;
-
-  const code = text.toUpperCase();
-  const label = displayName(code);
-
-  if (label && label !== code) return tidy(label);
-
-  return code;
-}
-
-function region(value: string | null) {
-  const text = decode(value);
-  if (!text) return null;
-  return /^[A-Za-z0-9]{1,8}$/.test(text) ? text.toUpperCase() : text;
-}
-
-function createVisit(
-  cityValue: string | null,
-  regionValue: string | null,
-  countryValue: string | null,
-) {
-  const city = decode(cityValue) || region(regionValue);
-  const countryName = country(countryValue);
-
-  if (!city || !countryName) return null;
-
+function placement(index: number) {
   return {
-    city,
-    country: countryName,
-  } satisfies VisitState;
+    rotate: `${tilts[index % tilts.length] ?? 0}deg`,
+    animationDelay: `${160 + index * 45}ms`,
+  };
 }
 
-function parseVisit(value: unknown) {
-  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+/** "Nov 2025 – Jan 2026" reads "2025–26"; "Jan 2019 – Present" reads "2019–now". */
+function years(time: string) {
+  const [first, ...rest] = time.match(/\d{4}/g) ?? [];
 
-  const row = value as Record<string, unknown>;
-  const city = typeof row.city === "string" ? tidy(row.city) : "";
-  const countryName = typeof row.country === "string" ? tidy(row.country) : "";
+  if (!first) return time;
+  if (/present/i.test(time)) return `${first}–now`;
 
-  if (!city || !countryName) return null;
+  const last = rest.at(-1);
 
-  return {
-    city,
-    country: countryName,
-  } satisfies VisitState;
+  return last && last !== first ? `${first}–${last.slice(2)}` : first;
 }
 
-function sameVisit(a: VisitState | null, b: VisitState) {
-  return a?.city === b.city && a.country === b.country;
+/** Written the way you would on a small label: lowercase, "engineer" cut to "eng.". */
+function floppyNote(item: ExperienceItem) {
+  const job = resume.experience.find((entry) => entry.organization === item.title);
+
+  return job
+    ? { note: job.role.toLowerCase().replace(/\bengineer\b/, "eng."), when: years(job.time) }
+    : { note: item.kind.toLowerCase(), when: null };
 }
 
-function label(visit: VisitState | null) {
-  if (!visit) return null;
-  return `Last visited user from ${visit.city}, ${visit.country}`;
+/** "2025-11-15" is written on the disc as "11.15.25". */
+function written(date: string) {
+  const [year, month, day] = date.split("-");
+
+  if (!year || !month || !day) return date;
+
+  return `${Number(month)}.${Number(day)}.${year.slice(2)}`;
 }
 
-async function getVisitState(): Promise<VisitState | null> {
-  try {
-    const head = await headers();
-    const cached = parseVisit(await redis.get(visitKey));
-    const current = createVisit(
-      head.get("x-vercel-ip-city"),
-      head.get("x-vercel-ip-country-region"),
-      head.get("x-vercel-ip-country"),
-    );
-
-    if (!current) return cached;
-    if (sameVisit(cached, current)) return current;
-
-    await redis.set(visitKey, current);
-
-    return current;
-  } catch {
-    return null;
-  }
+function readMinutes(content: string) {
+  return Math.max(1, Math.round(content.split(/\s+/).filter(Boolean).length / 220));
 }
 
-function StatusLine({
-  text,
-  track,
-  visit,
-}: {
-  text: string | null;
-  track: SpotifyState["track"];
-  visit: string | null;
-}) {
-  if (!track) {
-    if (!text && !visit) return null;
-
-    return (
-      <div className="mt-8 flex min-h-10 max-w-full flex-wrap items-center gap-x-3 gap-y-1">
-        {text && <span className="text-xs text-muted-foreground">{text}</span>}
-        {text && visit && (
-          <span aria-hidden className="text-xs text-muted-foreground">
-            ·
-          </span>
-        )}
-        {visit && <span className="text-xs text-muted-foreground">{visit}</span>}
-      </div>
-    );
-  }
-
+function Letter() {
   return (
-    <div className="mt-8 flex min-h-10 max-w-full flex-wrap items-center gap-x-3 gap-y-2">
-      <a
-        href={track.url}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="group flex max-w-full min-w-0 items-center gap-3"
+    <div className="flex max-w-104 shrink-0 flex-col gap-[1em] text-[1.3125rem]/[1.2] tracking-[0.005em] desktop:w-88">
+      <div className="animate-article-enter flex flex-col gap-1.5">
+        <h1 className="text-5xl/[1.04] font-bold tracking-[-0.02em] text-primary">Daniel’s desk</h1>
+        <p className="h-lh text-lg text-foreground">
+          <Suspense fallback={null}>
+            <Today />
+          </Suspense>
+        </p>
+      </div>
+      <p className="animate-article-enter text-pretty" style={{ animationDelay: "90ms" }}>
+        Daniel is a graduate student in Human-Computer Interaction at NYU. Previously a design
+        engineer, now exploring how humans and AI can work together.{" "}
+        <IconEmojiLolDefault className="inline-block align-middle text-[0.85em]" />
+      </p>
+      <p
+        aria-hidden
+        className="animate-article-enter desk-hand text-desk-ink-page -rotate-3 text-[2rem]/none"
+        style={{ animationDelay: "180ms" }}
       >
-        {track.image && (
-          <Image
-            src={track.image}
-            alt={`${track.name} album cover`}
-            width={40}
-            height={40}
-            className="rounded-xs shadow-sm"
-            unoptimized
-          />
-        )}
-        {text && (
-          <span className="text-xs text-muted-foreground transition-colors group-hover:text-foreground">
-            {text}
-          </span>
-        )}
-      </a>
-      {text && visit && (
-        <span aria-hidden className="text-xs text-muted-foreground">
-          ·
-        </span>
-      )}
-      {visit && <span className="text-xs text-muted-foreground">{visit}</span>}
+        Daniel
+      </p>
+      <section
+        aria-label="Building"
+        className="animate-article-enter mt-[0.6em] flex flex-col items-start gap-6"
+        style={{ animationDelay: "240ms" }}
+      >
+        <h2 className="desk-tape">Building</h2>
+        <NyteBox />
+      </section>
     </div>
   );
 }
 
-function SpotifyGap() {
-  return <div aria-hidden className="mt-8 h-10" />;
+/** A TweetDeck column: label-maker tape on top, a stack of objects below. */
+function DeskColumn(props: {
+  title: string;
+  count?: number;
+  className?: string;
+  children: ReactNode;
+}) {
+  return (
+    <section className={cn("flex shrink-0 snap-start flex-col items-start gap-6", props.className)}>
+      <h2 className="desk-tape">
+        {props.title}
+        {props.count !== undefined && (
+          <span className="pl-[0.6em]">{String(props.count).padStart(2, "0")}</span>
+        )}
+      </h2>
+      {props.children}
+    </section>
+  );
 }
 
-async function SpotifyStatus() {
-  const [song, visit] = await Promise.all([getSpotifyState(), getVisitState()]);
-  const text = !song.connected
-    ? null
-    : song.source === "none" || !song.track
-      ? idle
-      : song.source === "live" && song.playing
-        ? `currently listening to ${song.track.name}`
-        : `Just listened to ${song.track.name}`;
-  const track = song.connected && song.source !== "none" ? song.track : null;
+export async function Hero(): Promise<JSX.Element> {
+  const items = getExperienceItems();
+  const posts = getWritingPosts();
+  const discs = await Promise.all(
+    posts.map(async (post) => ({
+      post,
+      minutes: readMinutes((await getWritingContent(post.slug)).content),
+    })),
+  );
+  const tasting = resume.notes.map((note) => note.text.split(" — ")[0]).join(", ");
+  const surname = resume.name.split(" ").at(-1);
+  const brand =
+    resume.preferredName && surname ? `${resume.preferredName} ${surname}` : resume.name;
 
-  if (!text && !visit) return null;
-
-  return <StatusLine text={text} track={track} visit={label(visit)} />;
-}
-
-export function Hero(): JSX.Element {
   return (
     <Section className="relative mt-8">
-      <div className="col-span-8 tablet:col-span-5">
-        <p className="text-2xl/[1.5] tracking-wide text-balance first-letter:pr-1 first-letter:[-webkit-initial-letter:2] first-letter:[initial-letter:2]">
-          Daniel is a graduate student in Human-Computer Interaction at NYU. Previously a design
-          engineer, now exploring how humans and AI can work together.{" "}
-          <IconEmojiLolDefault className="inline-block align-middle text-[0.85em]" />
-        </p>
-        <Suspense fallback={<SpotifyGap />}>
-          <SpotifyStatus />
-        </Suspense>
+      <div className="desk col-span-full flex flex-col gap-12 desktop:flex-row desktop:items-start desktop:gap-14">
+        <Letter />
+        <div className="-mx-3 flex snap-x snap-mandatory scroll-px-3 scrollbar-none gap-10 overflow-x-auto px-3 pt-1 pb-8 tablet:mx-0 tablet:overflow-visible tablet:px-0 desktop:flex-1 desktop:justify-between">
+          <DeskColumn title="Work" count={items.length}>
+            <ul className="grid grid-cols-2 gap-3">
+              {items.map((item, index) => (
+                <li key={item.slug} className="animate-article-enter" style={placement(index)}>
+                  <Floppy
+                    slug={item.slug}
+                    title={item.title}
+                    {...floppyNote(item)}
+                    disk={index + 1}
+                    disks={items.length}
+                    plastic={plastics[item.slug] ?? "black"}
+                  />
+                </li>
+              ))}
+            </ul>
+          </DeskColumn>
+
+          <DeskColumn title="Writing" count={posts.length}>
+            <ul className="flex flex-col gap-4">
+              {discs.map(({ post, minutes }, index) => (
+                <li
+                  key={post.slug}
+                  className="animate-article-enter"
+                  style={placement(index + items.length)}
+                >
+                  <Disc
+                    slug={post.slug}
+                    title={post.title}
+                    date={post.date}
+                    written={written(post.date)}
+                    minutes={minutes}
+                  />
+                </li>
+              ))}
+            </ul>
+          </DeskColumn>
+
+          <DeskColumn title="Now" className="w-[calc(150*var(--desk-mm))]">
+            <LiveNow />
+            <CoffeeBag
+              notes={stats.map((stat) => stat.text)}
+              brand={brand}
+              role={resume.title}
+              tasting={tasting}
+              origin={`Roasted in ${resume.location}`}
+            />
+          </DeskColumn>
+        </div>
       </div>
     </Section>
   );

@@ -2,13 +2,15 @@
   "name": "v7",
   "version": "0.0.1",
   "private": true,
+  "type": "module",
   "scripts": {
     "build": "turbo run build",
     "dev": "turbo run dev",
     "fmt": "oxfmt",
     "fmt:classes": "pnpm dlx @tailwindcss/cli canonicalize --css apps/web/src/styles/theme.css",
     "lint": "oxlint --fix",
-    "typecheck": "turbo run typecheck"
+    "typecheck": "turbo run typecheck",
+    "vendor:nyte-ui": "node scripts/vendor-nyte-ui.mjs"
   },
   "devDependencies": {
     "@shadcn/lint": "^0.2.3",
@@ -16,7 +18,7 @@
     "oxlint": "^1.89.0",
     "oxlint-tsgolint": "^7.0.2005",
     "turbo": "^2.11.10",
-    "typescript": "7.1.0-beta"
+    "typescript": "catalog:"
   },
-  "packageManager": "pnpm@12.15.0+sha512.b3951d6d6ff4a9f13dc7cf56cd28d2b8eb37dbcc9c68e52e1e1191873ea9f82a017287ab50baadc5ccc494f036c67c0e47eb13608c2fa36f47711b61ea128e61"
+  "packageManager": "pnpm@12.15.0"
 }

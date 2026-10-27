@@ -9,21 +9,20 @@
     "typecheck": "next typegen && tsrs"
   },
   "dependencies": {
-    "@tailwindcss/postcss": "^4.3.3",
     "@workspace/data": "workspace:*",
-    "next": "^16.4.3",
-    "postcss": "^8.5.31",
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1",
-    "tailwindcss": "^4.3.3"
+    "next": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:"
   },
   "devDependencies": {
-    "@types/node": "^26.6.5",
-    "@types/react": "^19.3.0",
-    "@types/react-dom": "^19.3.0",
-    "@workspace/typescript-config": "workspace:*",
-    "babel-plugin-react-compiler": "^1.0.0",
-    "tsrs": "0.20.0-ts7.1.0-beta",
-    "typescript": "7.1.0-beta"
+    "@tailwindcss/postcss": "catalog:",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "babel-plugin-react-compiler": "catalog:",
+    "postcss": "catalog:",
+    "tailwindcss": "catalog:",
+    "tsrs": "catalog:",
+    "typescript": "catalog:"
   }
 }

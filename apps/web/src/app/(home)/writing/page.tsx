@@ -4,9 +4,11 @@ import Link from "next/link";
 
 import { PageSection, Section } from "~/components/page-shell";
 import { getWritingPosts } from "~/lib/content";
+import { markdownUrl } from "~/lib/llms";
 
 export const metadata: Metadata = {
   title: "Writing",
+  alternates: { types: { "text/markdown": markdownUrl(["writing"]) } },
 };
 
 function WritingCard({

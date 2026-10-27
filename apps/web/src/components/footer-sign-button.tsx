@@ -7,7 +7,6 @@ import { useState } from "react";
 
 import { FooterSignDialog } from "~/components/footer-sign-dialog";
 import { signaturesKey } from "~/components/footer-signature-list";
-import { Text } from "~/components/ui";
 import {
   unwrap,
   type FooterSignatureInput,
@@ -72,9 +71,7 @@ export function FooterSignButton(props: { count: number; limit: number }) {
 
       {error ? (
         <div className="col-span-full">
-          <Text variant="error" size="sm">
-            {error}
-          </Text>
+          <p className="text-sm text-destructive">{error}</p>
         </div>
       ) : null}
 

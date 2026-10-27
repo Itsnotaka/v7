@@ -1,7 +1,5 @@
 @import "./theme.css";
-@import "@v7/ui/styles/typeset.css";
-@import "./v3.css";
-@import "./v4.css";
+@import "./desk.css";
 
 @keyframes article-enter {
   from {

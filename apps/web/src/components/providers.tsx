@@ -1,5 +1,6 @@
 "use client";
 
+import { TooltipProvider } from "@nyte-ai/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ThemeProvider as NextThemesProvider } from "next-themes";
 import * as React from "react";
@@ -19,7 +20,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
   return (
     <QueryClientProvider client={query}>
       <NextThemesProvider attribute="class" defaultTheme="light" disableTransitionOnChange>
-        {children}
+        <TooltipProvider>{children}</TooltipProvider>
       </NextThemesProvider>
     </QueryClientProvider>
   );

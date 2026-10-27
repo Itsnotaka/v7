@@ -1,0 +1,27 @@
+@theme inline {
+  --font-heading: var(--nyte-font-family-sans);
+  --font-sans: var(--nyte-font-family-sans);
+  --font-mono: var(--nyte-font-family-mono);
+  --color-background: var(--nyte-bg-base);
+  --color-foreground: var(--nyte-content-primary);
+  --color-popover: var(--nyte-bg-elevated);
+  --color-popover-foreground: var(--nyte-content-primary);
+  --color-sidebar: var(--nyte-bg-chrome);
+  --color-primary: var(--nyte-button-fill);
+  --color-primary-foreground: var(--nyte-content-on-interactive-strong);
+  --color-muted: var(--nyte-bg-muted-translucent);
+  --color-muted-foreground: var(--nyte-content-secondary);
+  --color-tertiary-foreground: var(--nyte-content-tertiary);
+  --color-fill-hover: var(--nyte-bg-hover);
+  --color-fill-selected: var(--nyte-bg-interactive-secondary-translucent);
+  --color-border-subtle: var(--nyte-border-secondary-translucent);
+  --color-border: var(--nyte-border-secondary-translucent);
+  --color-border-strong: var(--nyte-border-primary-translucent);
+  --color-ring: var(--nyte-focus-ring);
+  --radius-xs: var(--nyte-shape-indicator);
+  --radius-sm: var(--nyte-shape-indicator);
+  --radius-md: var(--nyte-shape-control);
+  --radius-lg: var(--nyte-shape-control);
+  --radius-xl: var(--nyte-shape-card);
+  --radius-2xl: var(--nyte-shape-surface);
+}

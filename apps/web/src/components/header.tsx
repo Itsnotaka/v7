@@ -11,10 +11,6 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { type MouseEvent, type ReactNode } from "react";
 
-import type { SiteVariant } from "~/lib/site-variant";
-
-import { useVariant } from "~/lib/variant-context";
-
 const pill =
   "flex items-center justify-center rounded-xs px-2 py-1 font-light text-xs/[1] tracking-tight backdrop-blur-sm transition-colors duration-150 ease-out focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring/30";
 
@@ -43,7 +39,6 @@ function ThemeToggle() {
 const tabs = [
   { href: "/", key: "H", text: "Home" },
   { href: "/photos", key: "P", text: "Photos" },
-  { href: "/design-system", key: "D", text: "Design" },
   { href: "/writing", key: "R", text: "Writing" },
   { href: "/about", key: "A", text: "About" },
 ] as const;
@@ -79,33 +74,6 @@ function HeaderLink({
   );
 }
 
-function VariantToggle(props: { mode: SiteVariant; onSelect: (value: SiteVariant) => void }) {
-  return (
-    <div className="flex items-center gap-0.5">
-      {(["human", "machine"] as const).map((item) => {
-        const active = props.mode === item;
-
-        return (
-          <button
-            key={item}
-            type="button"
-            onClick={() => props.onSelect(item)}
-            aria-pressed={active}
-            className={cn(
-              pill,
-              active
-                ? "bg-foreground text-background"
-                : "bg-foreground/5 text-foreground hover:bg-muted",
-            )}
-          >
-            {item === "human" ? "HUMAN" : "MACHINE"}
-          </button>
-        );
-      })}
-    </div>
-  );
-}
-
 /** A tab is active on its own path and anything nested under it. */
 function isActive(path: string, href: Tab["href"]) {
   return href === "/" ? path === "/" : path === href || path.startsWith(`${href}/`);
@@ -114,7 +82,6 @@ function isActive(path: string, href: Tab["href"]) {
 export function Header() {
   const path = usePathname();
   const router = useRouter();
-  const { variant, select } = useVariant();
 
   const go = (href: Tab["href"]) => {
     if (isActive(path, href)) window.scrollTo({ top: 0, behavior: "smooth" });
@@ -123,7 +90,6 @@ export function Header() {
 
   useHotkey("H", () => go("/"));
   useHotkey("P", () => go("/photos"));
-  useHotkey("D", () => go("/design-system"));
   useHotkey("R", () => go("/writing"));
   useHotkey("A", () => go("/about"));
 
@@ -166,7 +132,6 @@ export function Header() {
               </HeaderLink>
             );
           })}
-          <VariantToggle mode={variant} onSelect={select} />
           <ThemeToggle />
         </div>
       </nav>

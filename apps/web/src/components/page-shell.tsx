@@ -7,7 +7,7 @@ export function PageMain({ className, ...props }: React.ComponentProps<"main">) 
     <main
       {...props}
       className={cn(
-        "relative z-raised flex min-h-svh h-full w-full flex-col bg-background",
+        "z-raised relative flex h-full min-h-svh w-full flex-col bg-background",
         className,
       )}
     />
@@ -34,7 +34,7 @@ export function Section({ className, ...props }: React.ComponentProps<"section">
   return (
     <section
       {...props}
-      className={cn("col-span-full grid grid-cols-subgrid auto-rows-auto", className)}
+      className={cn("col-span-full grid auto-rows-auto grid-cols-subgrid", className)}
     />
   );
 }
@@ -99,30 +99,6 @@ export function PageCaption({ className, ...props }: React.ComponentProps<"p">) 
     <p
       {...props}
       className={cn("font-mono text-xs/[1.25] tracking-wide text-foreground/90", className)}
-    />
-  );
-}
-
-export function Masonry({ className, ...props }: React.ComponentProps<"div">) {
-  return (
-    <div
-      {...props}
-      className={cn(
-        "relative flex h-min w-full flex-col tablet:flex-row content-start items-stretch justify-center gap-4.5 overflow-visible",
-        className,
-      )}
-    />
-  );
-}
-
-export function MasonryColumn({ className, ...props }: React.ComponentProps<"div">) {
-  return (
-    <div
-      {...props}
-      className={cn(
-        "relative flex min-h-0 w-full flex-none tablet:w-px tablet:flex-1 tablet:shrink-0 flex-col content-start items-start gap-4.5 overflow-visible",
-        className,
-      )}
     />
   );
 }

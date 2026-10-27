@@ -15,7 +15,8 @@ import {
   FOOTER_SIGNATURE_SCALE_DEFAULT,
   FOOTER_SIGNATURE_SCALE_MAX,
   FOOTER_SIGNATURE_SCALE_MIN,
-  type FooterSignatureRecord,
+  footerSignatureSrc,
+  type FooterSignature,
   type FooterSignatureResponse,
   type FooterSignatureUpdateInput,
   unwrap,
@@ -37,7 +38,7 @@ function formatDate(ts: number) {
 
 function replaceItem(
   old: FooterSignatureResponse | undefined,
-  item: FooterSignatureRecord,
+  item: FooterSignature,
 ): FooterSignatureResponse | undefined {
   if (!old) return undefined;
   return { ...old, items: old.items.map((row) => (row.id === item.id ? item : row)) };
@@ -105,9 +106,9 @@ function move<T>(arr: T[], from: number, to: number): T[] {
   return next;
 }
 
-function ReorderPanel(props: { items: FooterSignatureRecord[] }) {
+function ReorderPanel(props: { items: FooterSignature[] }) {
   const queryClient = useQueryClient();
-  const [order, setOrder] = useState<FooterSignatureRecord[] | null>(null);
+  const [order, setOrder] = useState<FooterSignature[] | null>(null);
   const active = order !== null;
   const display = order ?? props.items;
 
@@ -218,7 +219,7 @@ function Range(props: {
   );
 }
 
-function SignatureCard(props: { signature: FooterSignatureRecord }) {
+function SignatureCard(props: { signature: FooterSignature }) {
   const queryClient = useQueryClient();
   const [name, setName] = useState(props.signature.name);
   const [scale, setScale] = useState(props.signature.scale);
@@ -302,7 +303,7 @@ function SignatureCard(props: { signature: FooterSignatureRecord }) {
               style={{ height: FOOTER_SIGNATURE_HEIGHT, aspectRatio: props.signature.aspect }}
             >
               <FooterSignaturePreview
-                svg={props.signature.svg}
+                src={footerSignatureSrc(props.signature.id)}
                 scale={scale}
                 x={x}
                 y={y}
@@ -320,7 +321,7 @@ function SignatureCard(props: { signature: FooterSignatureRecord }) {
               style={{ height: FOOTER_SIGNATURE_HEIGHT * 4, aspectRatio: props.signature.aspect }}
             >
               <FooterSignaturePreview
-                svg={props.signature.svg}
+                src={footerSignatureSrc(props.signature.id)}
                 scale={scale}
                 x={x}
                 y={y}

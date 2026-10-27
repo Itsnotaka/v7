@@ -7,13 +7,13 @@
     ".": "./src/resume.ts",
     "./experiences": "./src/experiences.ts",
     "./stats": "./src/stats.ts",
-    "./writing": "./src/writing.ts"
+    "./writing": "./src/writing.ts",
+    "./nyte": "./src/nyte.ts"
   },
   "scripts": {
     "typecheck": "tsrs"
   },
   "devDependencies": {
-    "@workspace/typescript-config": "workspace:*",
-    "tsrs": "0.20.0-ts7.1.0-beta"
+    "tsrs": "catalog:"
   }
 }

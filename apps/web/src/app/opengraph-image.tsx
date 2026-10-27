@@ -1,10 +1,15 @@
+import { cacheLife } from "next/cache";
 import { ImageResponse } from "next/og";
 
 export const alt = "Daniel — Product Designer";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
+/** Cached so the card is prerendered at build instead of fetching the font per request. */
 async function loadFont() {
+  "use cache";
+  cacheLife("max");
+
   const css = await fetch("https://fonts.googleapis.com/css2?family=Inter:wght@700", {
     headers: {
       "User-Agent":

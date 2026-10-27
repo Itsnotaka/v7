@@ -2,24 +2,19 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
+  partialPrefetching: true,
   reactCompiler: true,
   typedRoutes: true,
+  /** `/about.md` serves the Markdown twin of `/about` (see src/lib/llms.ts). */
+  async rewrites() {
+    return [{ source: "/:path*.md", destination: "/llms.mdx/:path*" }];
+  },
   async redirects() {
     return [
       {
         source: "/experiences/flow",
         destination: "/experiences/interface-projects",
         permanent: true,
-      },
-      {
-        source: "/v3/projects",
-        destination: "/v3/project",
-        permanent: false,
-      },
-      {
-        source: "/v3/photo",
-        destination: "/v3/photos",
-        permanent: false,
       },
     ];
   },

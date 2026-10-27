@@ -10,6 +10,7 @@ import { SectionNav, type NavItem } from "~/components/section-nav";
 import { ExperienceMedia } from "~/features/experiences/experience-media";
 import { getMockup } from "~/features/experiences/mockups";
 import { slugify } from "~/lib/content";
+import { markdownUrl } from "~/lib/llms";
 
 const phoneMockups: ReadonlySet<MockupId> = new Set([
   "openpoke-home",
@@ -33,7 +34,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const item = getExperienceItem(resolved.slug);
   if (!item) return {};
 
-  return { title: `${item.title} — ${item.owner}`, description: item.description };
+  return {
+    title: `${item.title} — ${item.owner}`,
+    description: item.description,
+    alternates: { types: { "text/markdown": markdownUrl(["experiences", item.slug]) } },
+  };
 }
 
 export default async function Page({ params }: Props) {

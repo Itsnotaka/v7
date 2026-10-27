@@ -8,6 +8,7 @@ import { components } from "~/components/mdx-components";
 import { PageBody, PageCaption, PageHeading, PageSection } from "~/components/page-shell";
 import { SectionNav } from "~/components/section-nav";
 import { extractHeadings, getWritingContent, getWritingPosts } from "~/lib/content";
+import { markdownUrl } from "~/lib/llms";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -19,7 +20,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const post = getWritingPosts().find((p) => p.slug === slug);
 
-  return post ? { title: post.title, description: post.excerpt } : {};
+  return post
+    ? {
+        title: post.title,
+        description: post.excerpt,
+        alternates: { types: { "text/markdown": markdownUrl(["writing", slug]) } },
+      }
+    : {};
 }
 
 export default async function WritingPage({ params }: Props) {

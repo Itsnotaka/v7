@@ -1,9 +1,13 @@
 import "server-only";
+import { cacheLife, cacheTag } from "next/cache";
+
 import {
   DEFAULT_FOOTER_SIGNATURE_LIMIT,
   FOOTER_SIGNATURE_DATA_PREFIX,
   footerSignatureRecord,
+  toFooterSignature,
   type FooterResult,
+  type FooterSignature,
   type FooterSignatureInput,
   type FooterSignatureRecord,
   type FooterSignatureUpdateInput,
@@ -62,6 +66,57 @@ export async function listFooterSignatures(): Promise<FooterSignatureRecord[]> {
 
     return item.success ? item.data : [];
   });
+}
+
+export const footerSignaturesTag = "footer-signatures";
+
+/**
+ * Signatures for the prerendered footer. Kept until a Server Action calls `updateTag`; if Redis
+ * is unreachable the empty board is kept for minutes only, so the next render tries again.
+ */
+export async function getFooterBoard(): Promise<{
+  items: FooterSignature[];
+  limit: number;
+}> {
+  "use cache";
+  cacheTag(footerSignaturesTag);
+
+  try {
+    const [items, limit] = await Promise.all([listFooterSignatures(), getFooterSignatureLimit()]);
+
+    cacheLife("max");
+
+    return { items: items.map(toFooterSignature), limit };
+  } catch {
+    cacheLife("minutes");
+
+    return { items: [], limit: DEFAULT_FOOTER_SIGNATURE_LIMIT };
+  }
+}
+
+export function footerSignatureTag(id: string) {
+  return `footer-signature:${id}`;
+}
+
+/** The raw SVG markup for one signature, or null when the id is unknown. */
+export async function getFooterSignatureSvg(id: string): Promise<string | null> {
+  "use cache";
+  cacheTag(footerSignatureTag(id));
+
+  const item = footerSignatureRecord.safeParse(await redis.get(key(id)));
+
+  if (!item.success) {
+    cacheLife("minutes");
+    return null;
+  }
+
+  cacheLife("max");
+
+  const { svg } = item.data;
+
+  return svg.startsWith(FOOTER_SIGNATURE_DATA_PREFIX)
+    ? Buffer.from(svg.slice(FOOTER_SIGNATURE_DATA_PREFIX.length).trim(), "base64").toString("utf8")
+    : svg;
 }
 
 export async function createFooterSignature(

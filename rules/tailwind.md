@@ -23,16 +23,20 @@ Pass strings only. Do not run canonicalize across the tree.
 
 ## Where to add tokens
 
-| Need | File |
-| site color / `text-2xs` | `apps/web/src/styles/theme.css` |
-| `ui-*` color, type, radius, space | `packages/ui/src/styles/tokens.css` |
-| v3 / v4 edition color | `apps/web/src/styles/v3.css` or `v4.css` |
+| Need                           | File                            |
+| ------------------------------ | ------------------------------- |
+| site color, type size, spacing | `apps/web/src/styles/theme.css` |
+| desk object color              | `apps/web/src/styles/desk.css`  |
 
-Do not add `--color-*` to `globals.css`. That file is the import entry, not the theme.
+Colors and radii come from `@nyte-ai/ui/tailwind.css`, which maps `bg-background`, `text-muted-foreground`, `border-border`, `rounded-md` and the rest onto nyte tokens. `theme.css` only adds the roles it leaves out (card, secondary, accent, input, success, warning, destructive). Do not add `--color-*` to `globals.css`. That file is the import entry, not the theme.
 
-Kit lives in `@v7/ui/components` and `apps/web/src/components/ui`. Those files own padding, type, and radius. Pages pass layout (`mt-4`, `w-full`). New look = variant in the kit file.
+## Components
 
-`text-ui-caption` is a size. `text-ui-muted` is a color. `text-2xs` is a size in this theme.
+Controls come from `@nyte-ai/ui/<name>` (button, input, menu, tooltip, dialog, …). Those components own padding, type, and radius. Pages pass layout (`mt-4`, `w-full`).
+
+`packages/nyte-ui` is a compiled copy of nyte's `packages/ui`. Do not edit it; refresh it with `pnpm vendor:nyte-ui`. Once `@nyte-ai/ui` is on npm, add it to the pnpm catalog and delete the folder.
+
+shadcn components (`base-nova`, Base UI) go in `apps/web/src/components/ui`: run `pnpm dlx shadcn@latest add <name>` in `apps/web`. They import `cn` from `cn` and paint with the same tokens.
 
 ## Idioms lint and canonicalize do not cover
 
