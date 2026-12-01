@@ -12,23 +12,22 @@ import {
 
 export const signaturesKey = ["footer-signatures"];
 
-export async function fetchSignatures(): Promise<FooterSignatureResponse> {
+export async function fetchSignatures() {
   const res = await fetch("/api/footer-signatures");
 
   if (!res.ok) {
     throw new Error("Failed to fetch signatures");
   }
 
-  return res.json();
+  const body: FooterSignatureResponse = await res.json();
+  return body;
 }
 
-/** Every guestbook view shares this query, so a new signature shows up everywhere at once. */
 export function useSignatures(initial: FooterSignatureResponse) {
   return useQuery({
     initialData: initial,
     queryFn: fetchSignatures,
     queryKey: signaturesKey,
-    // The prerendered list is current until someone signs, and signing updates this cache.
     staleTime: Infinity,
   }).data;
 }

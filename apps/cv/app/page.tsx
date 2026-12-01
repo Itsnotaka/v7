@@ -66,7 +66,6 @@ export default function Page() {
                 </a>
               ) : null}
             </address>
-            {/* TODO: Add Daniel's identity mark here. Keep it within the reserved 0.55in × 0.55in area. */}
             <div aria-hidden="true" className="hidden size-[0.55in] sm:block print:block" />
           </div>
         </div>
@@ -122,7 +121,7 @@ export default function Page() {
 function Section({ children, label }: { children: ReactNode; label: string }) {
   return (
     <section className="grid gap-5 sm:grid-cols-[2.1in_minmax(0,1fr)] sm:gap-x-[0.25in] sm:gap-y-0 print:grid-cols-[2.1in_minmax(0,1fr)] print:gap-x-[0.25in] print:gap-y-0">
-      <h2 className="[font-family:ui-monospace,SFMono-Regular,Menlo,monospace] text-base/5 font-medium tracking-wide text-black/35 uppercase">
+      <h2 className="[font-family:ui-monospace,SFMono-Regular,Menlo,monospace] text-base/5 font-medium text-black/35">
         {label}
       </h2>
       <div className="min-w-0">{children}</div>
@@ -130,7 +129,6 @@ function Section({ children, label }: { children: ReactNode; label: string }) {
   );
 }
 
-/** Renders `[label](href)` markdown links; the split yields [text, label, href, text, …]. */
 function withLinks(text: string) {
   const parts = text.split(/\[([^\]]+)\]\(([^)]+)\)/);
   const out: ReactNode[] = [];

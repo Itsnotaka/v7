@@ -7,9 +7,9 @@ import {
   footerSignatureRecord,
   toFooterSignature,
   type FooterResult,
-  type FooterSignature,
   type FooterSignatureInput,
   type FooterSignatureRecord,
+  type FooterSignatureResponse,
   type FooterSignatureUpdateInput,
 } from "~/lib/footer-signature";
 import { redis } from "~/lib/redis";
@@ -23,7 +23,7 @@ function key(id: string) {
   return `${keyPrefix}${id}`;
 }
 
-function extractAspect(svg: string): number {
+function extractAspect(svg: string) {
   const decoded = svg.startsWith(FOOTER_SIGNATURE_DATA_PREFIX)
     ? Buffer.from(svg.slice(FOOTER_SIGNATURE_DATA_PREFIX.length).trim(), "base64").toString("utf8")
     : svg;
@@ -40,21 +40,21 @@ function extractAspect(svg: string): number {
   return 1;
 }
 
-function fail(message: string): FooterResult<never> {
-  return { ok: false, message };
+function fail(message: string) {
+  return { ok: false, message } satisfies FooterResult<never>;
 }
 
-export async function getFooterSignatureLimit(): Promise<number> {
+export async function getFooterSignatureLimit() {
   const value = await redis.get<number>(limitKey);
 
   return typeof value === "number" && value > 0 ? value : DEFAULT_FOOTER_SIGNATURE_LIMIT;
 }
 
-export async function setFooterSignatureLimit(limit: number): Promise<void> {
+export async function setFooterSignatureLimit(limit: number) {
   await redis.set(limitKey, limit);
 }
 
-export async function listFooterSignatures(): Promise<FooterSignatureRecord[]> {
+export async function listFooterSignatures() {
   const ids = await redis.lrange<string>(idsKey, 0, -1);
 
   if (!Array.isArray(ids) || !ids.length) return [];
@@ -74,10 +74,7 @@ export const footerSignaturesTag = "footer-signatures";
  * Signatures for the prerendered footer. Kept until a Server Action calls `updateTag`; if Redis
  * is unreachable the empty board is kept for minutes only, so the next render tries again.
  */
-export async function getFooterBoard(): Promise<{
-  items: FooterSignature[];
-  limit: number;
-}> {
+export async function getFooterBoard() {
   "use cache";
   cacheTag(footerSignaturesTag);
 
@@ -86,11 +83,11 @@ export async function getFooterBoard(): Promise<{
 
     cacheLife("max");
 
-    return { items: items.map(toFooterSignature), limit };
+    return { items: items.map(toFooterSignature), limit } satisfies FooterSignatureResponse;
   } catch {
     cacheLife("minutes");
 
-    return { items: [], limit: DEFAULT_FOOTER_SIGNATURE_LIMIT };
+    return { items: [], limit: DEFAULT_FOOTER_SIGNATURE_LIMIT } satisfies FooterSignatureResponse;
   }
 }
 
@@ -99,7 +96,7 @@ export function footerSignatureTag(id: string) {
 }
 
 /** The raw SVG markup for one signature, or null when the id is unknown. */
-export async function getFooterSignatureSvg(id: string): Promise<string | null> {
+export async function getFooterSignatureSvg(id: string) {
   "use cache";
   cacheTag(footerSignatureTag(id));
 
@@ -119,9 +116,7 @@ export async function getFooterSignatureSvg(id: string): Promise<string | null> 
     : svg;
 }
 
-export async function createFooterSignature(
-  input: FooterSignatureInput,
-): Promise<FooterResult<FooterSignatureRecord>> {
+export async function createFooterSignature(input: FooterSignatureInput) {
   const aspect = extractAspect(input.svg);
 
   const [next, limit] = await Promise.all([redis.incr(countKey), getFooterSignatureLimit()]);
@@ -155,10 +150,10 @@ export async function createFooterSignature(
     return fail("Unable to save the signature");
   }
 
-  return { ok: true, data: item };
+  return { ok: true, data: item } satisfies FooterResult<FooterSignatureRecord>;
 }
 
-export async function deleteFooterSignature(id: string): Promise<FooterResult<void>> {
+export async function deleteFooterSignature(id: string) {
   const existing = await redis.get(key(id));
   if (!existing) return fail("Signature not found");
 
@@ -170,13 +165,10 @@ export async function deleteFooterSignature(id: string): Promise<FooterResult<vo
     return fail("Unable to delete the signature");
   }
 
-  return { ok: true, data: undefined };
+  return { ok: true, data: undefined } satisfies FooterResult<void>;
 }
 
-export async function updateFooterSignature(
-  id: string,
-  updates: FooterSignatureUpdateInput,
-): Promise<FooterResult<FooterSignatureRecord>> {
+export async function updateFooterSignature(id: string, updates: FooterSignatureUpdateInput) {
   const existing = await redis.get(key(id));
   if (!existing) return fail("Signature not found");
 
@@ -191,10 +183,10 @@ export async function updateFooterSignature(
     return fail("Unable to update the signature");
   }
 
-  return { ok: true, data: updated };
+  return { ok: true, data: updated } satisfies FooterResult<FooterSignatureRecord>;
 }
 
-export async function reorderFooterSignatures(ids: string[]): Promise<FooterResult<void>> {
+export async function reorderFooterSignatures(ids: string[]) {
   const current = new Set(await redis.lrange<string>(idsKey, 0, -1));
 
   if (ids.length !== current.size || !ids.every((id) => current.has(id))) {
@@ -207,5 +199,5 @@ export async function reorderFooterSignatures(ids: string[]): Promise<FooterResu
     await redis.rpush(idsKey, ...ids);
   }
 
-  return { ok: true, data: undefined };
+  return { ok: true, data: undefined } satisfies FooterResult<void>;
 }

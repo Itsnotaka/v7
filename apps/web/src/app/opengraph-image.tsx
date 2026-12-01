@@ -5,7 +5,6 @@ export const alt = "Daniel — Product Designer";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-/** Cached so the card is prerendered at build instead of fetching the font per request. */
 async function loadFont() {
   "use cache";
   cacheLife("max");

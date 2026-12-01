@@ -2,11 +2,11 @@
 
 import { IconSignature } from "@central-icons-react/round-outlined-radius-2-stroke-1.5";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { cn } from "cn";
 import { useState } from "react";
 
 import { FooterSignDialog } from "~/components/footer-sign-dialog";
 import { signaturesKey } from "~/components/footer-signature-list";
+import { cn } from "~/lib/cn";
 import {
   unwrap,
   type FooterSignatureInput,

@@ -1,0 +1,135 @@
+---
+title: Nyte
+kicker: "Building - Nyte"
+lede: "The agent loop was the easy part."
+link: https://github.com/interfaces-lab/nyte
+linkLabel: "Source on GitHub: interfaces-lab/nyte"
+---
+
+The agent loop went in on 13 August, the day after I scaffolded the repo. It was the easy part. What the app needed sat around the loop: a chat that keeps going when the window closes and survives a crash, the same chat in the same order on the desktop, the terminal and the phone, the agent's questions on whichever device is in my hand, and files, git, language servers and terminals over the chat's own connection.
+
+At first each of those was glue between a library and the app, and the glue is where almost every bug lived. Desktop windows synced unsaved text over a browser channel that the web app, the phone and the agent couldn't see. The word plugin came to mean three unrelated things: built-in features, agent engines and user extensions. In October I tried swapping new parts into the old server, and the tangle grew right back.
+
+## Everyone stopped somewhere
+
+Before building more, I went through what already existed. Nyte ports code from several of these, and each one stops short of something on that list.
+
+| Tool | What it has | Where it stops |
+| --- | --- | --- |
+| pi | The agent loop, providers and sign-in Nyte ports | One person at one terminal, with no server for a second device |
+| pi-durable | Saves a step before showing it | Experimental, one writer per store, the server left to you |
+| Paseo | A daemon with desktop, web, phone and terminal clients | The agents run their own tools, so what reruns after a crash is out of its hands |
+| opencode | One server, three clients, its own loop | No language servers, so nothing for an IDE to stand on |
+| VS Code Agent Host | The closest structure | Runs only while VS Code is open, and leaves tools to each agent |
+| Codex, Claude Code remote | A phone drives the agent | Through one vendor's servers and account |
+
+Two gaps showed up everywhere: tested promises about never losing or quietly repeating work, and one server that runs both an agent app and an IDE over the same open files.
+
+## The requirements draw the shape
+
+If work has to outlive every window, a long-lived process holds it. If every device shows one chat in one order, that process is the only writer. If you and the agent share open files and language servers, the IDE server and the agent server are the same server. So each machine runs one server that owns everything saved and shared, and the screens own pixels, keystrokes and whatever only that device can do.
+
+<Figure caption="Every screen attaches to one server on the machine. None of them holds the chat.">
+  <ServerDiagram />
+</Figure>
+
+That makes Nyte neither an engine you embed nor a runtime that runs a script and exits. Its job starts when you close the window. Its nearest relative is VS Code's remote server, with durable chats and agents working beside you.
+
+## Measure, then keep the boring option
+
+Remote access goes through Tailscale. The host ran it as a sidecar, a second Go process, and libtailscale offered to link the same `tsnet` straight into the host. I measured both on an Apple M4 Pro, three runs each: bring a fresh node up against a local test control server, time it to running, and read its memory a second later.
+
+| Variant | Size | Resident after up | Time to running |
+| --- | --- | --- | --- |
+| `nyte-tailnet` sidecar | 19.3 MiB | 34.2, 34.3, 33.5 MiB | 359, 332, 326 ms |
+| `libtailscale.a` in a C harness | 25.6 MiB | 31.2, 31.1, 31.5 MiB | 380, 352, 352 ms |
+| `libtailscale.dylib` in a C harness | 19.3 MiB | 31.3, 31.4, 31.7 MiB | 352, 352, 354 ms |
+| `libtailscale.dylib` through `node:ffi` | 19.3 MiB | 78.2, 78.6, 78.2 MiB | 386, 380, 384 ms |
+
+Linking saves about 3 MiB and no time. In exchange the host takes an experimental FFI or a native addon built for every platform, a worker thread around every blocking call, and a Go runtime inside it: with the dylib loaded, `SIGTERM` no longer ended the Node process, and a Tailscale crash would end the host. The sidecar costs one supervised process and turns a crash into a restart. It stayed.
+
+## Nine pushes a second for a list you scan
+
+The host sent its session list to every client watching it, each row whole, about 870 bytes, every time a row moved. A turn moves its row at every step, so a tool turn of 300 ms pushed it nine times in under a second: 7.9 KB of a 27 KB step, for a list nobody reads at thirty frames a second.
+
+```diff
+--- a/packages/host/src/serve/socket.ts
++++ b/packages/host/src/serve/socket.ts
+@@ -1,5 +1,6 @@
+ import type { McpOwner } from "../mcp-server/grants.ts";
+ import { Buffer } from "node:buffer";
++import { setTimeout as sleep } from "node:timers/promises";
+ import {
+   API_MIN_REVISION,
+   API_REVISION,
+@@ -164,6 +165,9 @@ const GATHER_MS = 8;
+ /** The shortest time between two pushes of a session's changes and streamed text: a fast model's deltas reach a client as about thirty frames a second. */
+ const PUSH_MS = 33;
+ 
++/** The shortest time between two pushes of the host's session rows to one client. A turn moves its session's row at every step, a tool turn nine times in under a second, and each push carries the row whole; the list a person scans does not need thirty frames a second. The first change after a quiet spell goes out at once and the feed merges what moves meanwhile, so the last state always arrives. */
++const SESSIONS_PUSH_MS = 250;
++
+ const FRAGMENT_REVISION = 23;
+ 
+ const FRAGMENT_ENVELOPE_BYTES = 1024;
+@@ -477,6 +481,7 @@ export function serveSession(socket: WebSocket, peer: SocketPeer): void {
+         kind: "change",
+         tables: next.value.tables,
+       });
++      await sleep(SESSIONS_PUSH_MS, undefined, { ref: false });
+     }
+   };
+ 
+```
+
+The first change after a quiet spell still goes out at once, so a rename or a new run shows immediately, and the feed merges whatever moves during the wait, so the last state always arrives. The same tool turn now pushes the row five times, 4.4 KB, and a rename is still one frame of 979 bytes.
+
+## When it can't know
+
+Some actions can't be taken back, so the rule for them is written down. If the server dies right after running `git push`, before it saves the result, Nyte marks that step outcome unknown. It doesn't retry the push, and it doesn't call it a failure. Every tool declares whether rerunning it is safe, and every action is logged before it runs and after.
+
+## What isn't true yet
+
+I hold the server to seven promises and keep an honest status next to each one.
+
+| Promise | Where it stands |
+| --- | --- |
+| An accepted message is never lost | Survives an app crash. A power cut right after Send can still lose the last few |
+| An interrupted action reruns only if it's safe | Works for Nyte's own tools, not yet for external agents |
+| Stop has one path, and the work has exited | Not yet: several stop paths remain, and child processes can outlive Stop |
+| Work that can't continue says why | The core still swallows errors in about 52 places |
+| Clients show committed state and mark the rest | Kept in the shared client library |
+| You and the agent share one workspace | Files, git and language servers are shared. Unsaved editor text isn't yet |
+| Your work stays on your machine | Tailscale checks work. Four gaps remain |
+
+Most of the gaps close in a new server, built beside the old one instead of patched into it. Patching is what I tried in October.
+
+## Three names
+
+It shipped as Uji on 2 September. Two days later it was Nyte, with a cloud for an icon. The four crescents came on 24 November, with the Code window's language features.
+
+<Marks
+  items={[
+    {
+      src: "/nyte/marks/uji.svg",
+      name: "Uji",
+      date: "2 Sep",
+      href: "https://github.com/interfaces-lab/nyte/commit/13afbc9",
+      alt: "A cream U, its right stroke broken by a small gap, on a near-black rounded square.",
+    },
+    {
+      src: "/nyte/marks/cloud.svg",
+      name: "Cloud",
+      date: "4 Sep",
+      href: "https://github.com/interfaces-lab/nyte/commit/b0e9949",
+      alt: "A cream cloud filling the lower half of a rounded square under a bright blue sky.",
+    },
+    {
+      src: "/nyte/marks/four-crescents.svg",
+      name: "Four crescents",
+      date: "24 Nov",
+      href: "https://github.com/interfaces-lab/nyte/commit/f9a87bb",
+      alt: "Four pale blue crescent moons facing the centre, on a dark navy rounded square.",
+    },
+  ]}
+/>

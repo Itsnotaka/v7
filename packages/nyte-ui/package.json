@@ -182,12 +182,12 @@
     "@nivo/bar": "^0.99.0",
     "@nivo/line": "^0.99.0",
     "@shadcn/react": "^0.3.1",
-    "@stylexjs/stylex": "^0.19.1",
-    "central-icons": "npm:@central-icons-react/round-outlined-radius-2-stroke-1.5@^1.2.19",
-    "central-icons-filled": "npm:@central-icons-react/round-filled-radius-2-stroke-1.5@^1.2.19",
+    "@stylexjs/stylex": "^0.19.2",
+    "central-icons": "npm:@central-icons-react/round-outlined-radius-2-stroke-1.5@^1.2.51",
+    "central-icons-filled": "npm:@central-icons-react/round-filled-radius-2-stroke-1.5@^1.2.51",
     "class-variance-authority": "^0.7.1",
-    "cn": "^0.5.0",
-    "motion": "^14.5.0"
+    "cn": "^0.5.2",
+    "motion": "^14.14.0"
   },
   "peerDependencies": {
     "react": "^19.3.1",

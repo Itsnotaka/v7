@@ -88,7 +88,7 @@ function auth(id: string, secret: string) {
   return `Basic ${Buffer.from(`${id}:${secret}`).toString("base64")}`;
 }
 
-async function token(body: URLSearchParams): Promise<Result<Token>> {
+async function token(body: URLSearchParams) {
   const res = await fetch(tokenUrl, {
     method: "POST",
     headers: {
@@ -109,7 +109,7 @@ async function token(body: URLSearchParams): Promise<Result<Token>> {
       ok: false,
       status: res.status || 500,
       message: msg,
-    };
+    } satisfies Result<Token>;
   }
 
   return {
@@ -119,7 +119,7 @@ async function token(body: URLSearchParams): Promise<Result<Token>> {
       expiresIn,
       refresh: data.refresh_token || null,
     },
-  };
+  } satisfies Result<Token>;
 }
 
 export function authorize(state: string, redirect: string) {
@@ -216,7 +216,7 @@ export async function setTrack(track: Track) {
   await redis.set(trackKey, track, { ex: trackTtl });
 }
 
-export function normalize(item: Item | null | undefined): Track | null {
+export function normalize(item: Item | null | undefined) {
   if (!item?.name) return null;
 
   const url = item.external_urls?.spotify;
@@ -229,7 +229,6 @@ export function normalize(item: Item | null | undefined): Track | null {
       .filter(Boolean)
       .join(", ") || "Unknown Artist";
 
-  // Spotify lists album art largest first; the hero prints it across a whole disc.
   const images = item.album?.images ?? [];
   const image = images[0]?.url ?? null;
 
@@ -238,10 +237,9 @@ export function normalize(item: Item | null | undefined): Track | null {
     artist,
     url,
     image,
-  };
+  } satisfies Track;
 }
 
-/** Responses from the OAuth routes must never be cached. */
 export function fresh(response: NextResponse) {
   response.headers.set("Cache-Control", "no-store, no-cache, must-revalidate, proxy-revalidate");
   response.headers.set("Pragma", "no-cache");

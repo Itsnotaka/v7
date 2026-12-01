@@ -2,14 +2,18 @@ import type React from "react";
 
 import { slugify } from "~/lib/content";
 
-function getTextContent(node: React.ReactNode): string {
+function getTextContent(node: React.ReactNode) {
   if (typeof node === "string") return node;
   if (typeof node === "number") return String(node);
   if (!node) return "";
-  if (Array.isArray(node)) return node.map(getTextContent).join("");
+  if (Array.isArray(node)) {
+    const parts: string[] = node.map(getTextContent);
+    return parts.join("");
+  }
   if (typeof node === "object" && "props" in node) {
     const element = node as { props: { children?: React.ReactNode } };
-    return getTextContent(element.props.children);
+    const text: string = getTextContent(element.props.children);
+    return text;
   }
   return "";
 }
@@ -42,9 +46,7 @@ export const components: Record<string, React.FC<Props>> = {
   ),
 
   p: (props) => (
-    <p className="leading-reading text-sm tracking-normal text-foreground/80 [&+&]:mt-4">
-      {props.children}
-    </p>
+    <p className="text-sm tracking-normal text-foreground/80 [&+&]:mt-4">{props.children}</p>
   ),
 
   a: (props) => (
@@ -62,7 +64,7 @@ export const components: Record<string, React.FC<Props>> = {
   em: (props) => <em className="italic">{props.children}</em>,
 
   blockquote: (props) => (
-    <blockquote className="leading-reading my-4 border-l-2 border-border pl-4 text-sm text-foreground/60 italic">
+    <blockquote className="my-4 border-l-2 border-border pl-4 text-sm text-foreground/60 italic">
       {props.children}
     </blockquote>
   ),
@@ -80,9 +82,7 @@ export const components: Record<string, React.FC<Props>> = {
   ),
 
   li: (props) => (
-    <li className="leading-reading pl-1 text-sm tracking-normal text-foreground/80">
-      {props.children}
-    </li>
+    <li className="pl-1 text-sm tracking-normal text-foreground/80">{props.children}</li>
   ),
 
   code: (props) => {
@@ -97,7 +97,7 @@ export const components: Record<string, React.FC<Props>> = {
   },
 
   pre: (props) => (
-    <pre className="leading-code my-4 overflow-x-auto rounded-lg border border-border bg-foreground/[0.03] p-4 font-mono text-xs break-words whitespace-pre-wrap">
+    <pre className="my-4 overflow-x-auto rounded-lg border border-border bg-foreground/[0.03] p-4 font-mono text-xs break-words whitespace-pre-wrap">
       {props.children}
     </pre>
   ),

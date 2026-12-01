@@ -5,12 +5,12 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   reactCompiler: true,
   typedRoutes: true,
-  /** `/about.md` serves the Markdown twin of `/about` (see src/lib/llms.ts). */
   async rewrites() {
     return [{ source: "/:path*.md", destination: "/llms.mdx/:path*" }];
   },
   async redirects() {
     return [
+      { source: "/journey", destination: "/", permanent: true },
       {
         source: "/experiences/flow",
         destination: "/experiences/interface-projects",

@@ -3,9 +3,9 @@ export const nyte = {
   name: "Nyte",
   url: "https://nyte.sh",
   repo: "https://github.com/interfaces-lab/nyte",
-  tagline: "A durable runtime for agent conversations",
+  tagline: "Coding agents that keep working after you close the window",
   description:
-    "Nyte is a durable runtime for agent conversations, with terminal and desktop clients. Sessions survive restarts, and any host can pick up a conversation between steps.",
+    "Nyte runs coding agents in a host on your machine, so a chat keeps going when no window is open. The desktop app, the terminal client and the iOS app all attach to that host: start a chat in one and it's already in the others.",
   install: "curl -fsSL https://nyte.sh/install | sh",
   license: "MIT",
 } as const;

@@ -58,10 +58,10 @@ export type FooterSignatureUpdateInput = z.infer<typeof footerSignatureUpdateInp
 export type FooterSignature = Omit<FooterSignatureRecord, "svg">;
 export type FooterSignatureResponse = { items: FooterSignature[]; limit: number };
 
-export function toFooterSignature(record: FooterSignatureRecord): FooterSignature {
+export function toFooterSignature(record: FooterSignatureRecord) {
   const { svg, ...signature } = record;
 
-  return signature;
+  return signature satisfies FooterSignature;
 }
 
 /** A signature's SVG never changes after it is saved, so its URL is cached for good. */
@@ -71,7 +71,7 @@ export function footerSignatureSrc(id: string) {
 
 export type FooterResult<T> = { ok: true; data: T } | { ok: false; message: string };
 
-export function unwrap<T>(result: FooterResult<T>): T {
+export function unwrap<T>(result: FooterResult<T>) {
   if (!result.ok) throw new Error(result.message);
   return result.data;
 }

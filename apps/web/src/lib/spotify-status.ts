@@ -25,20 +25,25 @@ export type SpotifyState = {
   track: Track | null;
 };
 
-async function loadCache(connected: boolean): Promise<SpotifyState> {
+async function loadCache(connected: boolean) {
   const track = await getTrack();
 
-  return { connected, playing: false, source: track ? "cache" : "none", track };
+  return {
+    connected,
+    playing: false,
+    source: track ? "cache" : "none",
+    track,
+  } satisfies SpotifyState;
 }
 
-async function loadAccess(refreshToken: string): Promise<Result<string>> {
+async function loadAccess(refreshToken: string) {
   const cached = await getAccess();
 
   if (cached && valid(cached)) {
     return {
       ok: true,
       data: cached.token,
-    };
+    } satisfies Result<string>;
   }
 
   const next = await refresh(refreshToken);
@@ -48,7 +53,7 @@ async function loadAccess(refreshToken: string): Promise<Result<string>> {
       ok: false,
       status: next.status,
       message: next.message,
-    };
+    } satisfies Result<string>;
   }
 
   const rotated = next.data.refresh;
@@ -62,10 +67,10 @@ async function loadAccess(refreshToken: string): Promise<Result<string>> {
   return {
     ok: true,
     data: next.data.access,
-  };
+  } satisfies Result<string>;
 }
 
-export async function getSpotifyState(): Promise<SpotifyState> {
+export async function getSpotifyState() {
   await connection();
 
   const refreshToken = await getRefresh();
@@ -76,7 +81,7 @@ export async function getSpotifyState(): Promise<SpotifyState> {
       playing: false,
       source: "none",
       track: null,
-    };
+    } satisfies SpotifyState;
   }
 
   const token = await loadAccess(refreshToken);
@@ -111,5 +116,5 @@ export async function getSpotifyState(): Promise<SpotifyState> {
     playing: true,
     source: "live",
     track,
-  };
+  } satisfies SpotifyState;
 }

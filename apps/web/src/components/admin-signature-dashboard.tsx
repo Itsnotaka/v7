@@ -1,6 +1,16 @@
 "use client";
 
 import { IconSubscriptionTick1 } from "@central-icons-react/round-outlined-radius-2-stroke-1.5";
+import { Button } from "@nyte-ai/ui/button";
+import { Input } from "@nyte-ai/ui/input";
+import {
+  NumberField,
+  NumberFieldDecrement,
+  NumberFieldGroup,
+  NumberFieldIncrement,
+  NumberFieldInput,
+} from "@nyte-ai/ui/number-field";
+import { Slider } from "@nyte-ai/ui/slider";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
@@ -36,25 +46,25 @@ function formatDate(ts: number) {
   });
 }
 
-function replaceItem(
-  old: FooterSignatureResponse | undefined,
-  item: FooterSignature,
-): FooterSignatureResponse | undefined {
+function replaceItem(old: FooterSignatureResponse | undefined, item: FooterSignature) {
   if (!old) return undefined;
-  return { ...old, items: old.items.map((row) => (row.id === item.id ? item : row)) };
+  return {
+    ...old,
+    items: old.items.map((row) => (row.id === item.id ? item : row)),
+  } satisfies FooterSignatureResponse;
 }
 
-function removeItem(
-  old: FooterSignatureResponse | undefined,
-  id: string,
-): FooterSignatureResponse | undefined {
+function removeItem(old: FooterSignatureResponse | undefined, id: string) {
   if (!old) return undefined;
-  return { ...old, items: old.items.filter((row) => row.id !== id) };
+  return {
+    ...old,
+    items: old.items.filter((row) => row.id !== id),
+  } satisfies FooterSignatureResponse;
 }
 
 function LimitControl(props: { limit: number }) {
   const queryClient = useQueryClient();
-  const [draft, setDraft] = useState(String(props.limit));
+  const [draft, setDraft] = useState<number | null>(props.limit);
 
   const mutation = useMutation({
     mutationFn: async (value: number) => unwrap(await setSignatureLimit(value)),
@@ -66,32 +76,37 @@ function LimitControl(props: { limit: number }) {
     },
   });
 
-  const parsed = Number(draft);
-  const valid = Number.isInteger(parsed) && parsed > 0;
-  const changed = valid && parsed !== props.limit;
+  const valid = draft !== null && Number.isInteger(draft) && draft > 0;
+  const changed = valid && draft !== props.limit;
 
   return (
     <div className="flex items-center gap-3">
       <label htmlFor="sig-limit" className="text-sm font-medium">
         Limit
       </label>
-      <input
+      <NumberField
         id="sig-limit"
-        type="number"
         min={1}
         value={draft}
-        onChange={(e) => setDraft(e.target.value)}
-        className="w-20 rounded-md border bg-background px-2 py-1 text-sm"
-      />
-      <button
+        onValueChange={(value: number | null) => setDraft(value)}
+      >
+        <NumberFieldGroup>
+          <NumberFieldDecrement />
+          <NumberFieldInput />
+          <NumberFieldIncrement />
+        </NumberFieldGroup>
+      </NumberField>
+      <Button
+        size="sm"
+        variant="solid"
+        tone="primary"
         disabled={!changed || mutation.isPending}
         onClick={() => {
-          if (changed) mutation.mutate(parsed);
+          if (changed && draft !== null) mutation.mutate(draft);
         }}
-        className="rounded-md bg-foreground px-3 py-1 text-sm text-background disabled:opacity-50"
       >
         {mutation.isPending ? "Saving..." : "Save"}
-      </button>
+      </Button>
       {mutation.isError ? (
         <span className="text-sm text-red-500">{mutation.error.message}</span>
       ) : null}
@@ -99,7 +114,7 @@ function LimitControl(props: { limit: number }) {
   );
 }
 
-function move<T>(arr: T[], from: number, to: number): T[] {
+function move<T>(arr: T[], from: number, to: number) {
   const next = [...arr];
   const [item] = next.splice(from, 1);
   if (item !== undefined) next.splice(to, 0, item);
@@ -129,29 +144,25 @@ function ReorderPanel(props: { items: FooterSignature[] }) {
         <div className="flex gap-2">
           {active ? (
             <>
-              <button
-                onClick={() => setOrder(null)}
-                className="rounded-md bg-muted px-3 py-1 text-sm"
-              >
+              <Button size="sm" variant="ghost" onClick={() => setOrder(null)}>
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button
+                size="sm"
+                variant="solid"
+                tone="primary"
                 disabled={!dirty || mutation.isPending}
                 onClick={() => {
                   if (dirty) mutation.mutate(display.map((s) => s.id));
                 }}
-                className="rounded-md bg-foreground px-3 py-1 text-sm text-background disabled:opacity-50"
               >
                 {mutation.isPending ? "Saving..." : "Save order"}
-              </button>
+              </Button>
             </>
           ) : (
-            <button
-              onClick={() => setOrder([...props.items])}
-              className="rounded-md bg-muted px-3 py-1 text-sm"
-            >
+            <Button size="sm" variant="outline" onClick={() => setOrder([...props.items])}>
               Reorder
-            </button>
+            </Button>
           )}
         </div>
       </div>
@@ -167,22 +178,22 @@ function ReorderPanel(props: { items: FooterSignature[] }) {
             >
               <span className="w-6 text-right text-muted-foreground">{i + 1}</span>
               <span className="flex-1 truncate">{item.name}</span>
-              <button
+              <Button
+                size="xs"
+                iconOnly
+                icon="arrow-up"
+                aria-label="Move up"
                 disabled={i === 0}
                 onClick={() => setOrder(move(display, i, i - 1))}
-                className="px-1 text-muted-foreground disabled:opacity-30"
-                aria-label="Move up"
-              >
-                &#8593;
-              </button>
-              <button
+              />
+              <Button
+                size="xs"
+                iconOnly
+                icon="arrow-down"
+                aria-label="Move down"
                 disabled={i === display.length - 1}
                 onClick={() => setOrder(move(display, i, i + 1))}
-                className="px-1 text-muted-foreground disabled:opacity-30"
-                aria-label="Move down"
-              >
-                &#8595;
-              </button>
+              />
             </li>
           ))}
         </ol>
@@ -201,21 +212,24 @@ function Range(props: {
   onChange: (value: number) => void;
 }) {
   return (
-    <label className="grid gap-1.5">
-      <div className="flex items-center justify-between gap-3 text-xs text-muted-foreground">
-        <span>{props.label}</span>
-        <span className="font-mono text-[11px] text-foreground">{props.valueLabel}</span>
+    <Slider.Root
+      min={props.min}
+      max={props.max}
+      step={props.step}
+      value={props.value}
+      onValueChange={(value) => props.onChange(value)}
+    >
+      <div className="mb-1.5 flex items-center justify-between gap-3">
+        <Slider.Label>{props.label}</Slider.Label>
+        <Slider.Value>{() => props.valueLabel}</Slider.Value>
       </div>
-      <input
-        type="range"
-        min={props.min}
-        max={props.max}
-        step={props.step}
-        value={props.value}
-        onChange={(e) => props.onChange(Number(e.target.value))}
-        className="w-full accent-foreground"
-      />
-    </label>
+      <Slider.Control>
+        <Slider.Track>
+          <Slider.Indicator />
+          <Slider.Thumb getAriaValueText={() => props.valueLabel} />
+        </Slider.Track>
+      </Slider.Control>
+    </Slider.Root>
   );
 }
 
@@ -286,12 +300,7 @@ function SignatureCard(props: { signature: FooterSignature }) {
 
       <label className="grid gap-1.5">
         <span className="text-xs text-muted-foreground">Author</span>
-        <input
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          disabled={busy}
-          className="rounded-md border bg-background px-3 py-2 text-sm"
-        />
+        <Input value={name} onChange={(e) => setName(e.target.value)} disabled={busy} />
       </label>
 
       <div className="grid gap-3">
@@ -362,27 +371,31 @@ function SignatureCard(props: { signature: FooterSignature }) {
         </div>
 
         <div className="flex flex-wrap gap-2">
-          <button
+          <Button
             type="button"
+            size="sm"
+            variant="outline"
             onClick={() => setTick((value) => value + 1)}
-            className="rounded-md bg-muted px-3 py-1 text-sm"
           >
             Play
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
+            size="sm"
+            variant="outline"
             onClick={() => {
               setScale(FOOTER_SIGNATURE_SCALE_DEFAULT);
               setX(FOOTER_SIGNATURE_OFFSET_DEFAULT);
               setY(FOOTER_SIGNATURE_OFFSET_DEFAULT);
             }}
             disabled={busy}
-            className="rounded-md bg-muted px-3 py-1 text-sm"
           >
             Reset view
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
+            size="sm"
+            variant="outline"
             onClick={() => {
               setName(props.signature.name);
               setScale(props.signature.scale);
@@ -390,10 +403,9 @@ function SignatureCard(props: { signature: FooterSignature }) {
               setY(props.signature.y);
             }}
             disabled={!dirty || busy}
-            className="rounded-md bg-muted px-3 py-1 text-sm disabled:opacity-50"
           >
             Revert draft
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -407,38 +419,40 @@ function SignatureCard(props: { signature: FooterSignature }) {
       </div>
 
       <div className="flex flex-wrap gap-2 pt-1">
-        <button
+        <Button
           type="button"
+          size="sm"
+          variant="solid"
+          tone="primary"
           onClick={() => apply.mutate({ name: nextName, scale, x, y })}
           disabled={!dirty || !nameValid || busy}
-          className="flex-1 rounded-md bg-foreground px-3 py-1.5 text-sm text-background disabled:opacity-50"
+          className="flex-1"
         >
           {apply.isPending ? "Applying..." : "Apply changes"}
-        </button>
-        <button
+        </Button>
+        <Button
           type="button"
+          size="sm"
+          variant="outline"
           onClick={() => verify.mutate(!props.signature.verified)}
           disabled={busy}
-          className={`rounded-md px-3 py-1.5 text-sm transition-colors ${
-            props.signature.verified
-              ? "bg-muted text-muted-foreground hover:bg-blue-500/10 hover:text-blue-600"
-              : "bg-muted text-muted-foreground hover:bg-muted/80"
-          } disabled:opacity-50`}
         >
           {verify.isPending ? "Saving..." : props.signature.verified ? "Unverify" : "Verify"}
-        </button>
-        <button
+        </Button>
+        <Button
           type="button"
+          size="sm"
+          variant="outline"
+          tone="danger"
           onClick={() => {
             if (confirm(`Delete signature from "${props.signature.name}"?`)) {
               remove.mutate();
             }
           }}
           disabled={busy}
-          className="rounded-md bg-red-500/10 px-3 py-1.5 text-sm text-red-600 hover:bg-red-500/20 disabled:opacity-50"
         >
           {remove.isPending ? "Deleting..." : "Delete"}
-        </button>
+        </Button>
       </div>
 
       {!nameValid ? (

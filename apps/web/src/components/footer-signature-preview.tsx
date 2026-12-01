@@ -1,8 +1,8 @@
 "use client";
 
-import { cn } from "cn";
 import { useLayoutEffect, useRef } from "react";
 
+import { cn } from "~/lib/cn";
 import {
   FOOTER_SIGNATURE_OFFSET_DEFAULT,
   FOOTER_SIGNATURE_SCALE_DEFAULT,

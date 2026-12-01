@@ -1,22 +1,24 @@
-import { Header } from "~/components/header";
-import { PageFrame, PageGrid, PageMain } from "~/components/page-shell";
+import { Monogram } from "~/features/sheet/monogram";
+import { Stage } from "~/features/sheet/stage";
+import { getSignatureWall } from "~/lib/signature-wall";
 
 /**
- * Every public page is prerendered at build time. Live parts (Spotify, the visitor's city, today's
- * date, footer signatures) load in the browser or come from tagged caches, so the build fails
- * if a request-time read slips into this tree.
+ * Every public page lies on one blue stage carrying visitors' signatures, with the MCFU block
+ * home, and keeps them mounted across navigations so the blue never flashes. The sheet is the
+ * hub; pages end in links to their neighbours and back to it. Pages bring their own paper. Every page is prerendered at build time; live parts
+ * load in the browser or come from tagged caches, so the build fails if a request-time read
+ * slips into this tree.
  */
 export const ensureStatic = "navigation";
 
-export default function Layout({ children }: LayoutProps<"/">) {
+export default async function Layout({ children }: LayoutProps<"/">) {
+  const signatures = await getSignatureWall();
+
   return (
-    <PageMain>
-      <PageFrame>
-        <PageGrid>
-          <Header />
-          {children}
-        </PageGrid>
-      </PageFrame>
-    </PageMain>
+    <>
+      <Stage signatures={signatures} />
+      <Monogram />
+      {children}
+    </>
   );
 }

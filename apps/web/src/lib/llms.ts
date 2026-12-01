@@ -87,7 +87,7 @@ const writing: LlmsPage = {
     ),
 };
 
-function post(slug: string): LlmsPage {
+function post(slug: string) {
   const meta = getWritingPosts().find((item) => item.slug === slug);
 
   return {
@@ -100,10 +100,10 @@ function post(slug: string): LlmsPage {
 
       return `Published ${data.date}.\n\n${content.trim()}`;
     },
-  };
+  } satisfies LlmsPage;
 }
 
-function experience(slug: string): LlmsPage | undefined {
+function experience(slug: string) {
   const item = getExperienceItem(slug);
 
   if (!item) return undefined;
@@ -122,10 +122,10 @@ function experience(slug: string): LlmsPage | undefined {
             `## ${work.title}\n\n${work.description}\n\n${work.body}${work.tags.length ? `\n\nTags: ${work.tags.join(", ")}` : ""}`,
         ),
       ].join("\n\n"),
-  };
+  } satisfies LlmsPage;
 }
 
-export function getLlmsPages(): LlmsPage[] {
+export function getLlmsPages() {
   return [
     home,
     about,
@@ -135,7 +135,7 @@ export function getLlmsPages(): LlmsPage[] {
   ];
 }
 
-export function getLlmsPage(slugs: string[]): LlmsPage | undefined {
+export function getLlmsPage(slugs: string[]) {
   const key = url(slugs);
 
   return getLlmsPages().find((page) => url(page.slugs) === key);

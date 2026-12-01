@@ -1,11 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
 
-/**
- * Content negotiation, after fumadocs: an agent that prefers `text/markdown` over `text/html` gets
- * the page's Markdown twin at the same URL. The matcher only fires when `Accept` mentions
- * Markdown, so browsers never run this.
- */
-
 function quality(accept: string, types: readonly string[]) {
   let best = 0;
 

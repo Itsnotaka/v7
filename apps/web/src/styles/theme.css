@@ -3,10 +3,16 @@
 
 @import "tailwindcss";
 @import "tw-animate-css";
-@import "@nyte-ai/ui/ui.css";
+@import "./nyte-tokens.css";
 @import "@nyte-ai/ui/tailwind.css";
 
 @custom-variant dark (&:is(.dark *));
+
+@property --peel {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
 
 /* nyte tokens resolve through light-dark(), so the color scheme is the theme switch. */
 :root {
@@ -38,8 +44,7 @@
   /* Index-dot bullet used in nav items, sheet labels, and link lists. */
   --spacing-dot: 0.375rem;
 
-  --font-mono: var(--font-recursive), ui-monospace, monospace;
-  --font-mono--font-variation-settings: "MONO" 0.5, "CASL" 0, "CRSV" 0;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 
   --text-2xs: 0.6875rem;
   --text-2xs--line-height: 0.875rem;
@@ -59,6 +64,20 @@
   --ease-out-cubic: cubic-bezier(0.215, 0.61, 0.355, 1);
   --ease-out-quint: var(--nyte-easing-out-quint);
 
+  /* Article pages rise into place as they load. */
+  --animate-article-enter: article-enter 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+
+  @keyframes article-enter {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
   --color-card: var(--nyte-bg-elevated);
   --color-card-foreground: var(--nyte-content-primary);
   --color-secondary: var(--nyte-bg-control);
@@ -72,6 +91,64 @@
   --color-warning-foreground: var(--nyte-content-primary);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--nyte-content-on-interactive-strong);
+
+  --font-chapter-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-chapter-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-chapter-serif: var(--font-geist-serif), ui-serif, serif;
+  --font-canopy-display: var(--font-fraunces), ui-serif, Georgia, serif;
+
+  --text-chapter-hero: clamp(2.75rem, 5vw, 5rem);
+  --text-chapter-hero--line-height: 1;
+  --text-chapter-hero--letter-spacing: -0.035em;
+  --text-chapter-title: clamp(2.25rem, 4vw, 3.5rem);
+  --text-chapter-title--line-height: 1.04;
+  --text-chapter-title--letter-spacing: -0.03em;
+  --text-chapter-section: 1.75rem;
+  --text-chapter-section--line-height: 1.15;
+  --text-chapter-section--letter-spacing: -0.02em;
+  --text-chapter-lede: 1.1875rem;
+  --text-chapter-lede--line-height: 1.6;
+  --text-chapter-body: 1.0625rem;
+  --text-chapter-body--line-height: 1.65;
+}
+
+/*
+ * /journey-2 is a cinema, whatever the theme: chapters play on a dark stage, and each opens
+ * onto paper. Ink is the type on the stage, paper the page a chapter opens to.
+ */
+@theme {
+  --color-chapter-stage: oklch(0.13 0.008 265);
+  --color-chapter-ink: oklch(0.98 0.004 95);
+  --color-chapter-ink-muted: oklch(0.98 0.004 95 / 0.68);
+  --color-chapter-ink-faint: oklch(0.98 0.004 95 / 0.42);
+  --color-chapter-glass: oklch(0.98 0.004 95 / 0.1);
+  --color-chapter-glass-strong: oklch(0.98 0.004 95 / 0.18);
+  --color-chapter-tile: color-mix(
+    in oklab,
+    var(--color-chapter-stage),
+    var(--color-chapter-ink) 5%
+  );
+  --color-chapter-paper: oklch(0.975 0.006 85);
+  --color-chapter-paper-sunk: oklch(0.94 0.008 85);
+  --color-chapter-type: oklch(0.2 0.01 265);
+  --color-chapter-type-muted: oklch(0.2 0.01 265 / 0.62);
+  --color-chapter-rule: oklch(0.2 0.01 265 / 0.1);
+  --color-chapter-night: oklch(0.16 0.04 272);
+  --color-chapter-glow: oklch(0.86 0.1 255);
+  --color-chapter-terminal: oklch(0.82 0.17 145);
+
+  /* The work on /grid and /canopy: each logo's own colour, shown as a glow when its tile is pointed at. */
+  --color-brand-nyte: oklch(0.68 0.13 268);
+  --color-brand-comp-ai: oklch(0.7 0.15 165);
+  --color-brand-firetiger: oklch(0.68 0.19 40);
+  --color-brand-firetiger-deep: oklch(0.6 0.23 30);
+  --color-brand-cursor: oklch(0.62 0 0);
+  --color-brand-partykit: oklch(0.63 0.25 29);
+
+  /* /canopy hero surfaces and accent: darkroom stage, matte proof tiles, cobalt live dot. */
+  --color-canopy-stage: #0b0b0e;
+  --color-canopy-tile: #141419;
+  --color-canopy-cobalt: #1e4bff;
 }
 
 @layer base {
@@ -96,5 +173,316 @@
   pre,
   kbd {
     font-family: var(--font-berkeley-mono), ui-monospace, monospace;
+  }
+}
+
+/* /journey: the gallery's blue stage and paper, and the reactive type pages. */
+@theme inline {
+  /* The gallery: a blue stage, the paper each page is printed on, white ink over the stage. */
+  --color-journey-blue: oklch(52.6% 0.264 264deg);
+  --color-journey-ink: oklch(100% 0 0deg);
+  --color-journey-paper: oklch(97.5% 0.008 85deg);
+  --color-journey-paper-back: oklch(85% 0.017 85deg);
+  --color-journey-text: oklch(22% 0.01 85deg);
+  --color-journey-muted: oklch(0% 0 0deg / 54%);
+  --shadow-journey-bar: 0 14px 28px -6px oklch(0% 0 0deg / 25%);
+  --color-journey-night: oklch(16% 0.03 264deg);
+
+  /* The reactive type pages: graph paper ruled every tenth of the viewport, a blue for asides. */
+  --color-journey-ground: oklch(0.97 0.004 95);
+  --color-journey-accent: oklch(0.45 0.16 265);
+  --background-image-journey-grid:
+    linear-gradient(oklch(0 0 0 / 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, oklch(0 0 0 / 0.045) 1px, transparent 1px);
+
+  --font-journey-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-journey-serif: var(--font-geist-serif-square), ui-serif, serif;
+
+  /* Section names thicken from a hairline as they scroll into view, like ink settling. */
+  --animate-journey-ink: journey-ink linear both;
+
+  @keyframes journey-ink {
+    from {
+      font-weight: 200;
+      letter-spacing: 0.02em;
+    }
+
+    to {
+      font-weight: 650;
+      letter-spacing: -0.045em;
+    }
+  }
+}
+
+/* A scroll-driven animation runs only where the browser has view timelines and motion is welcome. */
+@custom-variant scroll-driven {
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      @slot;
+    }
+  }
+}
+
+/* Browsers that can't trim a line box to the cap height get looser metrics instead. */
+@custom-variant no-text-box {
+  @supports not (text-box: trim-both cap alphabetic) {
+    @slot;
+  }
+}
+
+/* A hero card grows into its case study through a shared view transition; under reduced motion
+   it cuts instead of travelling. */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none;
+  }
+}
+
+:root {
+  --ink-morph: 300ms;
+}
+
+::view-transition {
+  pointer-events: none;
+}
+
+html:not(:active-view-transition-type(nav-forward, nav-back, nav-across))::view-transition-group(*),
+html:not(
+    :active-view-transition-type(nav-forward, nav-back, nav-across)
+  )::view-transition-image-pair(*),
+html:not(:active-view-transition-type(nav-forward, nav-back, nav-across))::view-transition-old(*),
+html:not(:active-view-transition-type(nav-forward, nav-back, nav-across))::view-transition-new(*) {
+  animation: none;
+}
+
+html:active-view-transition-type(nav-forward, nav-back, nav-across)::view-transition-group(root) {
+  animation-duration: 150ms;
+}
+
+html:active-view-transition-type(nav-forward):active-view-transition-type(
+    ink
+  )::view-transition-old(.page-out),
+html:active-view-transition-type(nav-forward):active-view-transition-type(
+    sheet
+  )::view-transition-old(.page-out),
+html:active-view-transition-type(nav-forward):active-view-transition-type(
+    sheet
+  )::view-transition-old(.sheet-out),
+html:active-view-transition-type(nav-forward):active-view-transition-type(
+    photo
+  )::view-transition-old(.page-out),
+html:active-view-transition-type(nav-back)::view-transition-old(.page-out) {
+  animation: 150ms cubic-bezier(0.42, 0, 1, 1) both vt-fade-out;
+}
+
+html:active-view-transition-type(nav-forward):active-view-transition-type(
+    ink
+  )::view-transition-new(.page-in),
+html:active-view-transition-type(nav-forward):active-view-transition-type(
+    ink
+  )::view-transition-new(.sheet-in) {
+  --vt-shift: 0 60px;
+  animation:
+    210ms cubic-bezier(0, 0, 0.58, 1) 150ms both vt-fade-in,
+    400ms cubic-bezier(0.42, 0, 0.58, 1) both vt-shift;
+}
+
+html:active-view-transition-type(nav-forward):active-view-transition-type(
+    sheet
+  )::view-transition-new(.page-in),
+html:active-view-transition-type(nav-forward):active-view-transition-type(
+    photo
+  )::view-transition-new(.page-in) {
+  animation: 210ms cubic-bezier(0, 0, 0.58, 1) 150ms both vt-fade-in;
+}
+
+html:active-view-transition-type(nav-forward):active-view-transition-type(
+    sheet
+  )::view-transition-new(.sheet-in) {
+  animation: 350ms cubic-bezier(0.2, 0, 0, 1) both vt-rise;
+}
+
+html:active-view-transition-type(nav-back)::view-transition-group(.sheet-out) {
+  z-index: 2;
+}
+
+html:active-view-transition-type(nav-back)::view-transition-old(.sheet-out) {
+  animation: 250ms cubic-bezier(0.4, 0, 1, 1) both vt-off;
+}
+
+html:active-view-transition-type(nav-back)::view-transition-new(.page-in),
+html:active-view-transition-type(nav-back)::view-transition-new(.sheet-in) {
+  animation: 150ms cubic-bezier(0, 0, 0.58, 1) both vt-fade-in;
+}
+
+html:active-view-transition-type(nav-across):active-view-transition-type(
+    to-next
+  )::view-transition-old(.page-out),
+html:active-view-transition-type(nav-across):active-view-transition-type(
+    to-next
+  )::view-transition-old(.sheet-out) {
+  --vt-shift: -60px 0;
+}
+
+html:active-view-transition-type(nav-across):active-view-transition-type(
+    to-next
+  )::view-transition-new(.page-in),
+html:active-view-transition-type(nav-across):active-view-transition-type(
+    to-next
+  )::view-transition-new(.sheet-in) {
+  --vt-shift: 60px 0;
+}
+
+html:active-view-transition-type(nav-across):active-view-transition-type(
+    to-prev
+  )::view-transition-old(.page-out),
+html:active-view-transition-type(nav-across):active-view-transition-type(
+    to-prev
+  )::view-transition-old(.sheet-out) {
+  --vt-shift: 60px 0;
+}
+
+html:active-view-transition-type(nav-across):active-view-transition-type(
+    to-prev
+  )::view-transition-new(.page-in),
+html:active-view-transition-type(nav-across):active-view-transition-type(
+    to-prev
+  )::view-transition-new(.sheet-in) {
+  --vt-shift: -60px 0;
+}
+
+html:active-view-transition-type(nav-across)::view-transition-old(.page-out),
+html:active-view-transition-type(nav-across)::view-transition-old(.sheet-out) {
+  animation:
+    150ms cubic-bezier(0.42, 0, 1, 1) both vt-fade-out,
+    400ms cubic-bezier(0.42, 0, 0.58, 1) both reverse vt-shift;
+}
+
+html:active-view-transition-type(nav-across)::view-transition-new(.page-in),
+html:active-view-transition-type(nav-across)::view-transition-new(.sheet-in) {
+  animation:
+    210ms cubic-bezier(0, 0, 0.58, 1) 150ms both vt-fade-in,
+    400ms cubic-bezier(0.42, 0, 0.58, 1) both vt-shift;
+}
+
+::view-transition-group(.scrap) {
+  animation-duration: var(--ink-morph);
+  animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+html:active-view-transition-type(nav-back)::view-transition-group(.scrap) {
+  animation-duration: 250ms;
+}
+
+::view-transition-old(.scrap),
+::view-transition-new(.scrap) {
+  height: 100%;
+  object-fit: contain;
+}
+
+html:active-view-transition-type(nav-forward):active-view-transition-type(
+    ink
+  )::view-transition-image-pair(.scrap) {
+  animation: var(--ink-morph) cubic-bezier(0.4, 0, 0.2, 1) both vt-tilt;
+}
+
+[data-scrap][data-cut] {
+  translate: 0 -6px;
+  rotate: -1.5deg;
+  scale: 1.02;
+  transition:
+    translate 160ms cubic-bezier(0, 0, 0.58, 1),
+    rotate 160ms cubic-bezier(0, 0, 0.58, 1),
+    scale 160ms cubic-bezier(0, 0, 0.58, 1);
+}
+
+[data-cut-scrap] {
+  transition: filter 160ms cubic-bezier(0, 0, 0.58, 1);
+}
+
+[data-cut] [data-cut-scrap] {
+  filter: drop-shadow(0 12px 14px rgb(3 18 79 / 0.35));
+}
+
+::view-transition-group(.title) {
+  animation-duration: 300ms;
+  animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+::view-transition-old(.title) {
+  animation: 100ms linear both vt-fade-out;
+}
+
+::view-transition-new(.title) {
+  animation: 100ms linear both vt-fade-in;
+}
+
+::view-transition-group(.photo) {
+  animation-duration: 300ms;
+  animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+html:active-view-transition-type(nav-back)::view-transition-group(.photo) {
+  animation-duration: 250ms;
+}
+
+::view-transition-old(.photo),
+::view-transition-new(.photo) {
+  height: 100%;
+  overflow: clip;
+  object-fit: cover;
+}
+
+@keyframes vt-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes vt-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes vt-shift {
+  from {
+    translate: var(--vt-shift);
+  }
+}
+
+@keyframes vt-rise {
+  from {
+    translate: 0 100vh;
+  }
+}
+
+@keyframes vt-off {
+  to {
+    translate: 0 100vh;
+  }
+}
+
+@keyframes vt-tilt {
+  45% {
+    rotate: -2.5deg;
+    translate: 0 -8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-image-pair(*) {
+    animation: none !important;
+  }
+
+  html:active-view-transition-type(nav-forward, nav-back, nav-across)::view-transition-old(*) {
+    animation: 150ms ease both vt-fade-out !important;
+  }
+
+  html:active-view-transition-type(nav-forward, nav-back, nav-across)::view-transition-new(*) {
+    animation: 150ms ease both vt-fade-in !important;
   }
 }

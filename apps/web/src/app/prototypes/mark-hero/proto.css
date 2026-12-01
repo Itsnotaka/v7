@@ -1,0 +1,61 @@
+.proto-stage {
+  --proto-paper: #f7f3ea;
+  --proto-paper-surface: #fdfaf2;
+  --proto-cobalt: #1e4bff;
+  --proto-cobalt-deep: #1537c7;
+  --proto-cobalt-soft: rgba(30, 75, 255, 0.09);
+  --proto-cobalt-border: rgba(30, 75, 255, 0.2);
+  --proto-dark: #0b0b0e;
+  --proto-dark-tile: #141419;
+  --proto-cream: #f7efe4;
+  --proto-cream-muted: rgba(247, 239, 228, 0.64);
+  --proto-cream-faint: rgba(247, 239, 228, 0.14);
+}
+
+.proto-wavy-link {
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+  text-decoration-style: wavy;
+}
+
+.proto-wavy-link:hover,
+.proto-wavy-link:focus-visible {
+  text-decoration-line: underline;
+}
+
+@media (max-width: 639px) {
+  .proto-wavy-link {
+    text-decoration-line: underline;
+  }
+}
+
+.proto-popover-shadow {
+  box-shadow: 0 8px 22px rgba(11, 11, 14, 0.22);
+}
+
+.proto-paper-shadow {
+  box-shadow: 0 8px 24px rgba(30, 75, 255, 0.16);
+}
+
+.proto-tray-card {
+  will-change: transform;
+  transition:
+    transform 240ms cubic-bezier(0.23, 1, 0.32, 1),
+    border-color 200ms ease-out;
+}
+
+.proto-tray-card:hover,
+.proto-tray-card:focus-visible {
+  transform: translateY(-14px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .proto-tray-card {
+    transition: border-color 200ms ease-out;
+  }
+
+  .proto-tray-card:hover,
+  .proto-tray-card:focus-visible {
+    transform: none;
+  }
+}

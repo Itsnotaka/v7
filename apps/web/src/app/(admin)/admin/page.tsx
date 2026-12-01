@@ -1,5 +1,7 @@
 "use client";
 
+import { Button } from "@nyte-ai/ui/button";
+import { Input } from "@nyte-ai/ui/input";
 import * as React from "react";
 
 import { AdminSignatureDashboard } from "~/components/admin-signature-dashboard";
@@ -39,23 +41,25 @@ export default function AdminPage() {
           <label htmlFor="password" className="mb-2 block text-sm font-medium">
             Password
           </label>
-          <input
+          <Input
             id="password"
             type="password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="w-full rounded-md border bg-background px-3 py-2"
             disabled={loading}
+            className="w-full"
           />
         </div>
         {error && <p className="text-sm text-red-500">{error}</p>}
-        <button
+        <Button
           type="submit"
+          variant="solid"
+          tone="primary"
           disabled={loading || !password}
-          className="w-full rounded-md bg-foreground px-4 py-2 text-background disabled:opacity-50"
+          className="w-full"
         >
           {loading ? "Verifying..." : "Login"}
-        </button>
+        </Button>
       </form>
     </div>
   );

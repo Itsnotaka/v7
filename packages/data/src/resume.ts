@@ -130,13 +130,13 @@ export type TimelineRow = { title: string; time: string };
 
 export type TimelineGroup = { title: string; rows: TimelineRow[] };
 
-export function getWebsiteTimeline(): TimelineGroup[] {
+export function getWebsiteTimeline() {
   return [
     {
       title: "Experience",
       rows: resume.experience.slice(0, 3).map((e) => ({
         title: `${e.organization} / ${e.role}`,
-        time: e.time.toUpperCase(),
+        time: e.time,
       })),
     },
     {
@@ -146,5 +146,5 @@ export function getWebsiteTimeline(): TimelineGroup[] {
         time: e.time,
       })),
     },
-  ];
+  ] satisfies TimelineGroup[];
 }

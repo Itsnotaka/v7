@@ -44,7 +44,6 @@ function text(value: unknown) {
   return typeof value === "string" && value.trim() ? value.trim() : null;
 }
 
-/** Search returns context flat; the Admin API nests it under `custom`. Accept both. */
 function readContext(context: Resource["context"]) {
   const custom = context?.custom;
   const source =
@@ -82,10 +81,10 @@ function readExif(meta: Record<string, string> = {}) {
   return rows.flatMap((row) => (row.value ? [{ label: row.label, value: row.value }] : []));
 }
 
-function toPhoto(resource: Resource): Photo {
+function toPhoto(resource: Resource) {
   const context = readContext(resource.context);
 
-  return {
+  const photo: Photo = {
     id: resource.asset_id,
     publicId: resource.public_id,
     title: context("caption") ?? context("alt") ?? context("title"),
@@ -98,9 +97,11 @@ function toPhoto(resource: Resource): Photo {
     full: photoUrl(resource.public_id, 2000),
     exif: readExif(resource.image_metadata),
   };
+
+  return photo;
 }
 
-export async function getPhotos(): Promise<Photo[]> {
+export async function getPhotos() {
   "use cache";
   cacheLife("hours");
   cacheTag("photos");

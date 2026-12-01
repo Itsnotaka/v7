@@ -1,14 +1,16 @@
 import type { ExperienceItem, ExperiencePreview } from "@workspace/data/experiences";
 
-import { cn } from "cn";
 import BackgroundPlayer from "next-video/background-player";
 import Image from "next/image";
 
 import { getMockup } from "~/features/experiences/mockups";
+import { cn } from "~/lib/cn";
 
-function getMedia(item: ExperienceItem): ExperiencePreview | null {
+function getMedia(item: ExperienceItem) {
   if (item.preview) return item.preview;
-  if (item.image) return { kind: "image", src: item.image, alt: item.title };
+  if (item.image) {
+    return { kind: "image", src: item.image, alt: item.title } satisfies ExperiencePreview;
+  }
   return null;
 }
 
@@ -16,7 +18,7 @@ type Props = {
   item: ExperienceItem;
   sizes: string;
   className?: string;
-  priority?: boolean;
+  preload?: boolean;
   videoFit?: "cover" | "contain";
 };
 
@@ -76,7 +78,7 @@ export function ExperienceMedia(props: Props) {
       width={1200}
       height={630}
       sizes={props.sizes}
-      priority={props.priority}
+      preload={props.preload}
       className={cn("pointer-events-none", props.className)}
     />
   );

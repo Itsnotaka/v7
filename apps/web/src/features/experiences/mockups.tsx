@@ -742,7 +742,15 @@ const mockupRegistry = {
   "partykit-demo": PartykitDemo,
 } satisfies Record<MockupId, React.FC>;
 
-export function getMockup(id: MockupId): React.ReactNode {
+export function getMockup(id: MockupId) {
   const Comp = mockupRegistry[id];
+  return Comp ? <Comp /> : null;
+}
+
+const mockupsByName = new Map<string, React.FC>(Object.entries(mockupRegistry));
+
+/** The mockup registered as `name`, for content such as MDX that names it in a plain string. */
+export function getMockupByName(name: string) {
+  const Comp = mockupsByName.get(name);
   return Comp ? <Comp /> : null;
 }

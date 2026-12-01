@@ -1,76 +1,79 @@
 import type { Metadata } from "next";
 
 import { compileMDX } from "next-mdx-remote/rsc";
-import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ViewTransition } from "react";
 
-import { components } from "~/components/mdx-components";
-import { PageBody, PageCaption, PageHeading, PageSection } from "~/components/page-shell";
-import { SectionNav } from "~/components/section-nav";
-import { extractHeadings, getWritingContent, getWritingPosts } from "~/lib/content";
+import { Paper } from "~/features/sheet/paper";
+import { interItalic } from "~/features/writing/italic";
+import { Masthead } from "~/features/writing/masthead";
+import { postComponents } from "~/features/writing/post-components";
+import { PostEnd } from "~/features/writing/post-end";
+import { titleName } from "~/features/writing/post-list";
+import { getPost, getWriting, longDate } from "~/features/writing/posts";
+import { cn } from "~/lib/cn";
 import { markdownUrl } from "~/lib/llms";
 
-type Props = { params: Promise<{ slug: string }> };
-
 export function generateStaticParams() {
-  return getWritingPosts().map((p) => ({ slug: p.slug }));
+  return getWriting().posts.map((post) => ({ slug: post.slug }));
 }
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export async function generateMetadata({ params }: PageProps<"/writing/[slug]">) {
   const { slug } = await params;
-  const post = getWritingPosts().find((p) => p.slug === slug);
-
-  return post
-    ? {
-        title: post.title,
-        description: post.excerpt,
-        alternates: { types: { "text/markdown": markdownUrl(["writing", slug]) } },
-      }
-    : {};
-}
-
-export default async function WritingPage({ params }: Props) {
-  const { slug } = await params;
-  if (!getWritingPosts().some((p) => p.slug === slug)) notFound();
-
-  const { content, meta } = await getWritingContent(slug);
-  const { content: rendered } = await compileMDX({ source: content, components });
-  const headings = extractHeadings(content);
+  const post = getWriting().posts.find((entry) => entry.slug === slug);
 
   return (
-    <PageSection id="top">
-      <header className="animate-article-enter col-span-8 flex flex-col gap-2 pb-6 tablet:col-span-6 tablet:col-start-2">
-        <PageCaption>
-          {new Date(meta.date).toLocaleDateString("en-US", {
-            year: "numeric",
-            month: "long",
-            day: "numeric",
-          })}
-        </PageCaption>
-        <PageHeading>{meta.title}</PageHeading>
-        <PageBody>{meta.excerpt}</PageBody>
-      </header>
+    post
+      ? {
+          title: post.title,
+          description: post.excerpt,
+          alternates: { types: { "text/markdown": markdownUrl(["writing", slug]) } },
+        }
+      : {}
+  ) satisfies Metadata;
+}
 
-      <article
-        className="animate-article-enter col-span-8 tablet:col-span-6 tablet:col-start-2"
-        style={{ animationDelay: "80ms" }}
-      >
-        {rendered}
-      </article>
+export default async function WritingPage({ params }: PageProps<"/writing/[slug]">) {
+  const { slug } = await params;
+  const entry = await getPost(slug);
+  if (!entry) notFound();
 
-      <div
-        className="animate-article-enter col-span-8 mt-4 flex items-center justify-between border-t border-border pt-6 tablet:col-span-6 tablet:col-start-2"
-        style={{ animationDelay: "240ms" }}
-      >
-        <Link href="/" className="text-sm text-foreground/80 underline underline-offset-2">
-          Back home
-        </Link>
-        <Link href="/writing" className="text-sm text-foreground/80 underline underline-offset-2">
-          All writing
-        </Link>
-      </div>
+  const { post } = entry;
+  const { content } = await compileMDX({ source: entry.content, components: postComponents });
 
-      {headings.length > 0 && <SectionNav items={headings} />}
-    </PageSection>
+  return (
+    <>
+      <ViewTransition enter="page-in" exit="page-out" default="none">
+        <Masthead
+          size="post"
+          number={post.number}
+          title={post.title}
+          titleName={titleName(post.slug)}
+          lede={post.excerpt}
+          facts={
+            <>
+              <time dateTime={post.date}>{longDate(post.date)}</time>
+              {post.tags.length > 0 ? (
+                <>
+                  {" · "}
+                  <span className="tracking-[0.06em]">{post.tags.join(" · ")}</span>
+                </>
+              ) : null}
+              {` · ${entry.minutes} min read`}
+            </>
+          }
+        />
+      </ViewTransition>
+      <ViewTransition enter="sheet-in" exit="sheet-out" default="none">
+        <main className={cn(interItalic.variable, "pb-24")}>
+          <Paper className="px-5 pt-20 min-[840px]:px-10">
+            <article className="mx-auto flex w-full max-w-155 flex-col gap-5.5 text-[17px]/7 text-journey-text">
+              {content}
+            </article>
+            <PostEnd chapter={entry.chapter} previous={entry.previous} next={entry.next} />
+          </Paper>
+        </main>
+      </ViewTransition>
+    </>
   );
 }

@@ -1,508 +1,489 @@
-const FONT_STACK =
-  "[font-family:-apple-system,BlinkMacSystemFont,'SF_Pro_Text','Helvetica_Neue',system-ui,sans-serif]";
+import type { CSSProperties, ReactNode } from "react";
 
-const LABEL_PRIMARY = "text-black dark:text-white";
-const LABEL_SECONDARY = "text-[rgba(60,60,67,0.60)] dark:text-[rgba(235,235,245,0.60)]";
-const LABEL_TERTIARY = "text-[rgba(60,60,67,0.30)] dark:text-[rgba(235,235,245,0.30)]";
-const SYSTEM_BLUE = "text-[#007AFF] dark:text-[#0A84FF]";
-const HAIRLINE = "border-[rgba(60,60,67,0.29)] dark:border-[rgba(84,84,88,0.60)]";
-const FROSTED =
-  "bg-[rgba(249,249,249,0.82)] backdrop-blur-xl backdrop-saturate-150 dark:bg-[rgba(29,29,31,0.78)]";
-const CELL = "bg-white dark:bg-[#1C1C1E]";
+import { cn } from "~/lib/cn";
 
-function SignalIcon() {
-  return (
-    <span className="flex items-end gap-[2px]">
-      <span className="h-[4px] w-[3px] rounded-[1px] bg-current" />
-      <span className="h-[6px] w-[3px] rounded-[1px] bg-current" />
-      <span className="h-[8px] w-[3px] rounded-[1px] bg-current" />
-      <span className="h-[11px] w-[3px] rounded-[1px] bg-current" />
-    </span>
-  );
+const FOREGROUND = "text-[oklch(0.145_0_0)]";
+const MUTED_FOREGROUND = "text-[oklch(0.556_0_0)]";
+const SECONDARY_80 = "bg-[oklch(0.97_0_0/0.8)]";
+
+const EVENING_PHOTO =
+  "radial-gradient(circle at 8% 38%, #fff6d0 0%, #fbc25a 6%, transparent 22%), linear-gradient(#5f625f 0%, #7d746a 14%, #c98a48 28%, #f3a43e 36%, #f6ad44 41%, #5d5852 42.5%, #6a6660 58%, #8f8c86 70%, #6c665e 84%, #4f4a43 100%)";
+
+const CONTROL_SHADOW: CSSProperties = {
+  boxShadow:
+    "inset 0px 2px 2px 0px rgb(255 255 255 / 0.3), inset 0px -1px 2px 0px rgb(0 0 0 / 0.12)",
+};
+
+const RECEIVED_BUBBLE =
+  "M61.767 0H43.633C26.107 0 11.9 14.208 11.9 31.733V36.266C11.9 65 2.5 68 0 68C14.667 68 21.426 62.385 23.231 60.566C28.748 65.203 35.863 68 43.633 68H61.766C79.292 68 93.5 53.792 93.5 36.267V31.734C93.5 14.208 79.292 0 61.767 0Z";
+
+const SENT_BUBBLE_MASK = [
+  "M31.733 0H0V31.733C0 14.208 14.208 0 31.733 0Z",
+  "M0 36.2676V68.0006H31.733C14.208 68.0006 0 53.7926 0 36.2676Z",
+  "M49.8672 68.0004H93.5002C78.8332 68.0004 72.0742 62.3854 70.2692 60.5664C64.7522 65.2034 57.6372 68.0004 49.8672 68.0004Z",
+  "M49.8672 0C67.3932 0 81.6002 14.208 81.6002 31.733V36.266C81.6002 65 91.0002 68 93.5002 68V0H49.8672Z",
+];
+
+const TAPBACK_RIGHT =
+  "M101.5 51C101.5 59.7503 99.2745 67.9808 95.3586 75.1563C100.193 77.6464 103.5 82.6871 103.5 88.5C103.5 96.7843 96.7843 103.5 88.5 103.5C82.6871 103.5 77.6464 100.193 75.1563 95.3586C67.9808 99.2745 59.7503 101.5 51 101.5C23.1096 101.5 0.5 78.8904 0.5 51C0.5 23.1096 23.1096 0.5 51 0.5C78.8904 0.5 101.5 23.1096 101.5 51ZM108.5 114.5C104.082 114.5 100.5 110.918 100.5 106.5C100.5 102.082 104.082 98.5 108.5 98.5C112.918 98.5 116.5 102.082 116.5 106.5C116.5 110.918 112.918 114.5 108.5 114.5Z";
+
+const TAPBACK_HEART =
+  "M33.704 36.015C32.7885 36.573 31.529 37.54 30.9055 38.1635C30.2815 38.7875 29.3675 39.914 28.874 40.6675C28.38 41.421 27.7565 42.9845 27.488 44.142C27.2195 45.2995 27 47.034 27 47.9965C27 48.959 27.215 50.6465 27.478 51.7465C27.7405 52.8465 28.665 55.1415 29.5315 56.847C30.5665 58.8825 32.6115 61.461 35.4875 64.356C37.897 66.7805 40.6555 69.3155 41.618 69.989C42.5805 70.6625 43.674 71.511 44.0485 71.8745C44.4225 72.238 45.8215 73.0895 47.1565 73.766C48.492 74.443 49.895 74.9965 50.274 74.9965C50.653 74.9965 52.404 74.068 54.1655 72.933C55.927 71.798 57.4805 70.718 57.618 70.534C57.7555 70.3495 58.6555 69.6495 59.618 68.978C60.5805 68.307 62.518 66.6105 63.9235 65.2075C65.329 63.805 67.585 60.9895 68.9365 58.952C70.288 56.914 71.7075 54.3465 72.091 53.2465C72.4745 52.1465 72.7785 49.852 72.766 48.1475C72.754 46.4435 72.437 44.0105 72.0625 42.741C71.6875 41.4715 70.6985 39.688 69.864 38.7775C69.03 37.8665 67.5645 36.644 66.608 36.061C65.243 35.229 64.0595 35 61.118 35C58.188 35 56.991 35.23 55.6445 36.051C54.6965 36.629 53.285 37.7825 52.5075 38.6145C51.7305 39.4465 50.8745 40.492 50.606 40.937C50.1695 41.6615 50.026 41.6355 49.243 40.691C48.762 40.1105 47.918 39.069 47.368 38.377C46.818 37.685 45.5805 36.642 44.618 36.0595C43.248 35.23 42.0535 35 39.118 35C36.23 35 34.9855 35.2335 33.704 36.015Z";
+
+const PAPERCLIP =
+  "M209.66,122.34a8,8,0,0,1,0,11.32l-82.05,82a56,56,0,0,1-79.2-79.21L147.67,35.73a40,40,0,1,1,56.61,56.55L105,193A24,24,0,1,1,71,159L154.3,74.38A8,8,0,1,1,165.7,85.6L82.39,170.31a8,8,0,1,0,11.27,11.36L192.93,81A24,24,0,1,0,159,47L59.76,147.68a40,40,0,1,0,56.53,56.62l82.06-82A8,8,0,0,1,209.66,122.34Z";
+
+const STICKER =
+  "M168,32H88A56.06,56.06,0,0,0,32,88v80a56.06,56.06,0,0,0,56,56h48a8.07,8.07,0,0,0,2.53-.41c26.23-8.75,76.31-58.83,85.06-85.06A8.07,8.07,0,0,0,224,136V88A56.06,56.06,0,0,0,168,32ZM48,168V88A40,40,0,0,1,88,48h80a40,40,0,0,1,40,40v40H184a56.06,56.06,0,0,0-56,56v24H88A40,40,0,0,1,48,168Zm96,35.14V184a40,40,0,0,1,40-40h19.14C191,163.5,163.5,191,144,203.14Z";
+
+const MICROPHONE =
+  "M128,176a48.05,48.05,0,0,0,48-48V64a48,48,0,0,0-96,0v64A48.05,48.05,0,0,0,128,176ZM96,64a32,32,0,0,1,64,0v64a32,32,0,0,1-64,0Zm40,143.6V240a8,8,0,0,1-16,0V207.6A80.11,80.11,0,0,1,48,128a8,8,0,0,1,16,0,64,64,0,0,0,128,0,8,8,0,0,1,16,0A80.11,80.11,0,0,1,136,207.6Z";
+
+function blueAt(y: number) {
+  const t = Math.min(Math.max(y / 700, 0), 1);
+  return `rgb(${Math.round(71 - 61 * t)} ${Math.round(181 - 57 * t)} 255)`;
 }
 
-function WifiIcon() {
-  return (
-    <svg width="17" height="12" viewBox="0 0 17 12" fill="none" aria-hidden="true">
-      <path
-        d="M1.8 4.4a10 10 0 0 1 13.4 0"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-      />
-      <path
-        d="M4.5 7.2a6.2 6.2 0 0 1 8 0"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-      />
-      <circle cx="8.5" cy="10.2" r="1.7" fill="currentColor" />
-    </svg>
-  );
-}
-
-function BatteryIcon() {
-  return (
-    <span className="flex items-center">
-      <span className="flex h-[13px] w-[25px] items-center rounded-[4px] border [border-color:color-mix(in_srgb,currentColor_35%,transparent)] border-current p-[2px] opacity-100">
-        <span className="h-full w-[75%] rounded-[2px] bg-current" />
-      </span>
-      <span className="ml-px h-[4px] w-[1.5px] rounded-r-full bg-current opacity-40" />
-    </span>
-  );
-}
-
-function StatusBar() {
+function Panel(props: { children: ReactNode }) {
   return (
     <div
-      className={`flex h-[44px] shrink-0 items-center justify-between pr-[27px] pl-[42px] ${LABEL_PRIMARY}`}
+      className={cn(
+        "relative mx-auto h-[700px] w-full max-w-[375px] overflow-hidden rounded-[24px] border border-[oklch(0.922_0_0/0.6)] [font-family:ui-sans-serif,system-ui,sans-serif] antialiased shadow-xs ring-3 ring-black/5",
+        FOREGROUND,
+      )}
     >
-      <span className="text-[17px] font-semibold tracking-[-0.4px]">9:41</span>
-      <span className="flex items-center gap-[7px]">
-        <SignalIcon />
-        <WifiIcon />
-        <BatteryIcon />
-      </span>
+      <div
+        aria-hidden="true"
+        className="absolute -inset-12 blur-xl"
+        style={{ backgroundImage: EVENING_PHOTO }}
+      />
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 bg-linear-to-b from-black/5 via-black/10 to-black/20"
+      />
+      <div aria-hidden="true" className="absolute inset-0 bg-white/90" />
+      <div className="relative flex h-full flex-col">{props.children}</div>
     </div>
   );
 }
 
-function HomeIndicator() {
+function Lucide(props: { className: string; children: ReactNode }) {
   return (
-    <div className="flex h-[34px] shrink-0 items-end justify-center pb-2">
-      <span className="h-[5px] w-[134px] rounded-full bg-black dark:bg-white" />
-    </div>
-  );
-}
-
-function PhoneScreen(props: { variant: "chat" | "grouped"; children: React.ReactNode }) {
-  const bg = props.variant === "chat" ? "bg-white dark:bg-black" : "bg-[#F2F2F7] dark:bg-black";
-
-  return (
-    <div
-      className={`relative flex h-[700px] w-full max-w-[393px] flex-col overflow-hidden rounded-[2px] antialiased ${FONT_STACK} ${bg}`}
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className={props.className}
     >
       {props.children}
-    </div>
-  );
-}
-
-function BackChevron() {
-  return (
-    <svg width="12" height="20" viewBox="0 0 12 20" fill="none" aria-hidden="true">
-      <path
-        d="M11 1 2 10l9 9"
-        stroke="currentColor"
-        strokeWidth="2.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
     </svg>
   );
 }
 
-function VideoIcon() {
+function Phosphor(props: { className: string; d: string }) {
   return (
-    <svg width="26" height="17" viewBox="0 0 26 17" fill="currentColor" aria-hidden="true">
-      <rect x="0.5" y="1.5" width="16.5" height="14" rx="4" />
-      <path d="M19 7.2 23.2 4.4a1.2 1.2 0 0 1 1.86 1v6.2a1.2 1.2 0 0 1-1.86 1L19 9.8Z" />
+    <svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" className={props.className}>
+      <path d={props.d} />
     </svg>
   );
 }
 
-function PlusIcon() {
+function ChevronLeft() {
   return (
-    <svg width="17" height="17" viewBox="0 0 17 17" fill="none" aria-hidden="true">
-      <path
-        d="M8.5 1.5v14M1.5 8.5h14"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-      />
-    </svg>
+    <Lucide className="size-5">
+      <path d="m15 18-6-6 6-6" />
+    </Lucide>
   );
 }
 
-function MicIcon() {
+function ScreenHeader(props: { title: string; solid?: boolean }) {
   return (
-    <svg width="14" height="20" viewBox="0 0 14 20" fill="none" aria-hidden="true">
-      <rect x="4.25" y="0.75" width="5.5" height="10.5" rx="2.75" fill="currentColor" />
-      <path
-        d="M1.2 8.6a5.8 5.8 0 0 0 11.6 0M7 14.6v4.2"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
-}
-
-function HeartIcon() {
-  return (
-    <svg width="14" height="13" viewBox="0 0 24 22" fill="currentColor" aria-hidden="true">
-      <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
-    </svg>
-  );
-}
-
-function SunIcon() {
-  return (
-    <svg
-      width="14"
-      height="14"
-      viewBox="0 0 14 14"
-      fill="none"
-      aria-hidden="true"
-      className="text-[#FF9500]"
+    <div
+      className={cn(
+        "relative z-10 flex h-12 w-full shrink-0 items-center overflow-hidden border-b border-white/40 px-4",
+        props.solid
+          ? "bg-white"
+          : "bg-linear-to-b from-white/90 via-white/60 to-transparent backdrop-blur-sm backdrop-brightness-95 backdrop-saturate-150",
+      )}
     >
-      <circle cx="7" cy="7" r="3" fill="currentColor" />
-      <path
-        d="M7 .8v1.6M7 11.6v1.6M.8 7h1.6M11.6 7h1.6M2.6 2.6l1.15 1.15M10.25 10.25l1.15 1.15M11.4 2.6l-1.15 1.15M3.75 10.25 2.6 11.4"
-        stroke="currentColor"
-        strokeWidth="1.3"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
-}
-
-function EnvelopeIcon() {
-  return (
-    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-      <rect
-        x="1.5"
-        y="4"
-        width="17"
-        height="12.5"
-        rx="2.5"
-        stroke="currentColor"
-        strokeWidth="1.6"
-      />
-      <path
-        d="m2.5 5.5 7.5 5.5 7.5-5.5"
-        stroke="currentColor"
-        strokeWidth="1.6"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
-function BellIcon() {
-  return (
-    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-      <path
-        d="M10 2.2a5.3 5.3 0 0 0-5.3 5.3c0 4-1.7 5.7-1.7 5.7h14s-1.7-1.7-1.7-5.7A5.3 5.3 0 0 0 10 2.2Z"
-        stroke="currentColor"
-        strokeWidth="1.6"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M8.4 16.4a1.8 1.8 0 0 0 3.2 0"
-        stroke="currentColor"
-        strokeWidth="1.6"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
-}
-
-function ChatGlyph() {
-  return (
-    <svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true">
-      <path d="M9 1.5c-4.4 0-8 2.9-8 6.5 0 2 1.1 3.8 2.9 5-.2.9-.7 1.7-1.5 2.4-.2.2 0 .6.3.6 1.5-.1 2.8-.6 3.8-1.3.8.2 1.6.3 2.5.3 4.4 0 8-2.9 8-6.5s-3.6-7-8-7Z" />
-    </svg>
-  );
-}
-
-function CellChevron() {
-  return (
-    <svg
-      width="8"
-      height="14"
-      viewBox="0 0 8 14"
-      fill="none"
-      aria-hidden="true"
-      className="text-[#C7C7CC] dark:text-[#48484A]"
-    >
-      <path
-        d="m1 1 6 6-6 6"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
-const BUBBLE_BASE =
-  "relative w-fit max-w-[75%] rounded-[18px] px-[13px] pt-[7px] pb-[8px] text-[17px] leading-[22px] tracking-[-0.4px]";
-
-const SENT_BUBBLE = `${BUBBLE_BASE} self-end bg-[#007AFF] text-white`;
-const SENT_TAIL =
-  "before:absolute before:bottom-0 before:-right-[7px] before:h-[18px] before:w-[19px] before:rounded-bl-[15px] before:bg-[#007AFF] before:content-[''] after:absolute after:bottom-0 after:-right-[10px] after:h-[19px] after:w-[11px] after:rounded-bl-[10px] after:bg-white after:content-[''] dark:after:bg-black";
-
-const RECV_BUBBLE = `${BUBBLE_BASE} self-start bg-[#E9E9EB] text-black dark:bg-[#262629] dark:text-white`;
-const RECV_TAIL =
-  "before:absolute before:bottom-0 before:-left-[7px] before:h-[18px] before:w-[19px] before:rounded-br-[15px] before:bg-[#E9E9EB] before:content-[''] dark:before:bg-[#262629] after:absolute after:bottom-0 after:-left-[10px] after:h-[19px] after:w-[11px] after:rounded-br-[10px] after:bg-white after:content-[''] dark:after:bg-black";
-
-function Tapback() {
-  return (
-    <span className="absolute -top-[14px] -right-2 flex h-[26px] w-[38px] items-center justify-center rounded-[13px] border-[1.5px] border-white bg-[#007AFF] text-white dark:border-black dark:bg-[#0A84FF]">
-      <HeartIcon />
-      <span className="absolute -bottom-[3px] left-[2px] size-[7px] rounded-full border-[1.5px] border-white bg-[#007AFF] dark:border-black dark:bg-[#0A84FF]" />
-    </span>
-  );
-}
-
-function TypingIndicator() {
-  return (
-    <div className="relative mb-1 ml-1 self-start">
-      <div className="flex h-[42px] w-[62px] items-center justify-center gap-[5px] rounded-[21px] bg-[#E9E9EB] dark:bg-[#262629]">
-        <span className="size-[9px] rounded-full bg-[#9E9EA3] dark:bg-[#98989F]" />
-        <span className="size-[9px] rounded-full bg-[#9E9EA3] opacity-60 dark:bg-[#98989F]" />
-        <span className="size-[9px] rounded-full bg-[#9E9EA3] opacity-35 dark:bg-[#98989F]" />
-      </div>
-      <span className="absolute -bottom-px -left-[2px] size-3 rounded-full bg-[#E9E9EB] dark:bg-[#262629]" />
-      <span className="absolute -bottom-[7px] -left-2 size-[6px] rounded-full bg-[#E9E9EB] dark:bg-[#262629]" />
-    </div>
-  );
-}
-
-export function OpenpokeChat() {
-  return (
-    <PhoneScreen variant="chat">
-      <div className={`absolute inset-x-0 top-0 z-10 border-b-[0.5px] ${HAIRLINE} ${FROSTED}`}>
-        <StatusBar />
-        <div className="relative flex h-[96px] flex-col items-center pt-[6px]">
-          <span className={`absolute top-[15px] left-4 ${SYSTEM_BLUE}`}>
-            <BackChevron />
-          </span>
-          <div className="flex size-[50px] items-center justify-center rounded-full bg-gradient-to-b from-[#A9B2BD] to-[#8E98A4]">
-            <span className="text-[22px] font-medium text-white">P</span>
-          </div>
-          <div className="flex items-center gap-[2px] pt-[3px]">
-            <span className={`text-[11px] ${LABEL_PRIMARY}`}>Poke</span>
-            <svg
-              width="7"
-              height="12"
-              viewBox="0 0 8 14"
-              fill="none"
-              aria-hidden="true"
-              className="text-[#B0B0B8] dark:text-[#5A5A5E]"
-            >
-              <path
-                d="m1 1 6 6-6 6"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-          </div>
-          <span className={`absolute top-[22px] right-4 ${SYSTEM_BLUE}`}>
-            <VideoIcon />
-          </span>
-        </div>
-      </div>
-
-      <div className="flex flex-1 flex-col justify-end px-4 pt-[140px] pb-2">
-        <p className={`pb-2 text-center text-[11px] ${LABEL_SECONDARY}`}>
-          <span className="font-semibold">Today</span> 9:41 AM
-        </p>
-
-        <div className="flex flex-col gap-[2px]">
-          <p className={SENT_BUBBLE}>what&rsquo;s in my inbox this morning</p>
-          <p className={`${SENT_BUBBLE} ${SENT_TAIL}`}>anything urgent?</p>
-        </div>
-
-        <div className="mt-2 flex flex-col gap-[2px]">
-          <p className={RECV_BUBBLE}>
-            3 things worth your time &mdash; the Stripe invoice dispute, Sarah&rsquo;s contract
-            redlines, and your 2pm got moved to 3.
-          </p>
-          <div className={`${RECV_BUBBLE} ${RECV_TAIL} mt-[14px]`}>
-            <Tapback />
-            archived 14 newsletters, drafted a reply to Sarah. want to see it?
-          </div>
-        </div>
-
-        <div className="mt-2 flex flex-col">
-          <p className={`${SENT_BUBBLE} ${SENT_TAIL}`}>yes and remind me to follow up thursday</p>
-          <span className={`self-end pt-[3px] pr-1 text-[11px] font-medium ${LABEL_SECONDARY}`}>
-            Delivered
-          </span>
-        </div>
-
-        <div className="mt-2 flex flex-col">
-          <TypingIndicator />
-        </div>
-      </div>
-
-      <div
-        className={`flex items-center gap-[10px] border-t-[0.5px] px-3 pt-[6px] pb-2 ${HAIRLINE} ${FROSTED}`}
-      >
-        <span className="flex size-[34px] shrink-0 items-center justify-center rounded-full bg-[#E9E9EB] text-[#808080] dark:bg-[#262629] dark:text-[#98989F]">
-          <PlusIcon />
+      <div className="w-10 shrink-0">
+        <span className="flex size-8 items-center justify-center rounded-full text-gray-700">
+          <ChevronLeft />
         </span>
-        <div className="relative flex h-9 flex-1 items-center rounded-[18px] border border-[rgba(60,60,67,0.20)] pl-[14px] dark:border-[rgba(84,84,88,0.65)]">
-          <span className={`text-[17px] tracking-[-0.4px] ${LABEL_TERTIARY}`}>Message Poke</span>
-          <span className="absolute right-3 text-[#808080] dark:text-[#98989F]">
-            <MicIcon />
-          </span>
+      </div>
+      <div className="flex min-w-0 flex-1 items-center justify-center">
+        <div className="truncate text-[14px] leading-[20px] font-medium text-black">
+          {props.title}
         </div>
       </div>
-      <HomeIndicator />
-    </PhoneScreen>
+      <div className="w-10 shrink-0" />
+    </div>
   );
 }
 
-const activity = [
-  { label: "Archived 14 newsletters", time: "9:32 AM" },
-  { label: "Drafted reply to Sarah", time: "9:30 AM" },
-  { label: "Rescheduled standup to 3 PM", time: "8:15 AM" },
-] as const;
-
+/** OpenPoke's home screen as `HomeScreen` renders it: header, greeting, weather and the Text Poke row. */
 export function OpenpokeHome() {
   return (
-    <PhoneScreen variant="grouped">
-      <StatusBar />
-      <div className="flex flex-1 flex-col px-4">
-        <h1 className={`pt-3 text-[34px] font-bold tracking-[0.37px] ${LABEL_PRIMARY}`}>
-          Good morning
-        </h1>
-        <p className={`flex items-center gap-[6px] pt-1 text-[15px] ${LABEL_SECONDARY}`}>
-          Friday, July 17
-          <span className="flex items-center gap-1">
-            <SunIcon /> 72&deg;
+    <Panel>
+      <div className="flex items-center justify-between px-5 pt-4 pb-3">
+        <span className="flex size-9 items-center justify-center text-gray-600">
+          <Lucide className="size-5">
+            <path d="M13 8c0-2.76-2.46-5-5.5-5S2 5.24 2 8h2l1-1 1 1h4" />
+            <path d="M13 7.14A5.82 5.82 0 0 1 16.5 6c3.04 0 5.5 2.24 5.5 5h-3l-1-1-1 1h-3" />
+            <path d="M5.89 9.71c-2.15 2.15-2.3 5.47-.35 7.43l4.24-4.25.7-.7.71-.71 2.12-2.12c-1.95-1.96-5.27-1.8-7.42.35" />
+            <path d="M11 15.5c.5 2.5-.17 4.5-1 6.5h4c2-5.5-.5-12-1-14" />
+          </Lucide>
+        </span>
+        <p className="text-[14px] leading-[20px] font-medium tracking-tight text-gray-400">
+          Wed, Oct 15
+        </p>
+        <span className="flex size-9 shrink-0 overflow-hidden rounded-full ring-2 ring-white/60">
+          <span className="flex size-full items-center justify-center rounded-full bg-linear-to-br from-blue-400 to-blue-600 text-[12px] leading-[16px] font-medium text-white">
+            M
           </span>
-        </p>
+        </span>
+      </div>
 
-        <div className="grid grid-cols-2 gap-[10px] pt-5">
-          <div className={`h-[92px] rounded-xl p-[14px] ${CELL}`}>
-            <p
-              className={`flex items-center gap-[6px] text-[13px] font-semibold ${LABEL_SECONDARY}`}
-            >
-              <span className={SYSTEM_BLUE}>
-                <EnvelopeIcon />
-              </span>
-              Unread
-            </p>
-            <p className={`pt-[2px] text-[28px] font-bold ${LABEL_PRIMARY}`}>12</p>
-            <p className={`text-[13px] ${LABEL_SECONDARY}`}>2 need replies</p>
-          </div>
-          <div className={`h-[92px] rounded-xl p-[14px] ${CELL}`}>
-            <p
-              className={`flex items-center gap-[6px] text-[13px] font-semibold ${LABEL_SECONDARY}`}
-            >
-              <span className="text-[#FF9500]">
-                <BellIcon />
-              </span>
-              Reminders
-            </p>
-            <p className={`pt-[2px] text-[28px] font-bold ${LABEL_PRIMARY}`}>3</p>
-            <p className={`text-[13px] ${LABEL_SECONDARY}`}>next: 3:00 PM</p>
+      <div className="flex flex-1 flex-col px-6">
+        <div className="flex flex-1 flex-col items-center justify-center pb-8">
+          <div className="w-full text-center">
+            <h1 className="mb-1 text-[30px] leading-[36px] font-semibold tracking-tight text-gray-800">
+              Good evening, Min
+            </h1>
+            <p className="text-[14px] leading-[24px] text-gray-400">30°C and clear sky</p>
           </div>
         </div>
 
-        <p
-          className={`px-1 pt-6 pb-[7px] text-[13px] tracking-[0.06em] uppercase ${LABEL_SECONDARY}`}
-        >
-          Today
-        </p>
-        <div className={`rounded-xl ${CELL}`}>
-          {activity.map((row, i) => (
-            <div key={row.label} className="relative flex h-11 items-center justify-between px-4">
-              {i > 0 ? (
-                <span className={`absolute top-0 right-0 left-4 border-t-[0.5px] ${HAIRLINE}`} />
-              ) : null}
-              <span className={`text-[15px] ${LABEL_PRIMARY}`}>{row.label}</span>
-              <span className={`text-[13px] ${LABEL_SECONDARY}`}>{row.time}</span>
+        <div className="flex w-full flex-col gap-6 px-4 pb-8">
+          <div className="flex w-full flex-col overflow-hidden rounded-[16px] border border-white/40 bg-white/30 backdrop-blur-xl">
+            <div className="flex w-full items-center justify-between p-4">
+              <div className="flex min-w-0 flex-1 items-center gap-3">
+                <Lucide className="size-5 text-gray-700">
+                  <path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719" />
+                </Lucide>
+                <span className="text-left text-[14px] leading-[20px] font-medium break-words text-gray-800">
+                  Text Poke
+                </span>
+              </div>
+              <Lucide className="ml-2 size-4 shrink-0 text-gray-600">
+                <path d="m9 18 6-6-6-6" />
+              </Lucide>
             </div>
-          ))}
-        </div>
-
-        <div className="mt-auto pb-4">
-          <div className="flex h-[50px] items-center justify-center gap-2 rounded-[14px] bg-[#007AFF] text-white dark:bg-[#0A84FF]">
-            <ChatGlyph />
-            <span className="text-[17px] font-semibold">Text Poke</span>
           </div>
         </div>
       </div>
-      <HomeIndicator />
-    </PhoneScreen>
+    </Panel>
+  );
+}
+
+function Corner(props: {
+  slice: readonly [number, number, number, number];
+  width: number;
+  right?: boolean;
+  bottom?: boolean;
+  children: ReactNode;
+}) {
+  const [x, y, w, h] = props.slice;
+  const ux = w / props.width;
+  const uy = h / 17;
+  const viewBox = [props.right ? x : x - ux, props.bottom ? y : y - uy, w + ux, h + uy];
+
+  return (
+    <svg
+      viewBox={viewBox.join(" ")}
+      preserveAspectRatio="none"
+      aria-hidden="true"
+      className="absolute"
+      style={{
+        width: props.width + 1,
+        height: 18,
+        ...(props.right ? { right: -1 } : { left: -1 }),
+        ...(props.bottom ? { bottom: -1 } : { top: -1 }),
+      }}
+    >
+      {props.children}
+    </svg>
+  );
+}
+
+function ReceivedFrame() {
+  const art = (
+    <>
+      <rect x="-5" y="-5" width="104" height="78" fill="#FFFFFF" />
+      <path d={RECEIVED_BUBBLE} fill="#F3F4F6" />
+    </>
+  );
+
+  return (
+    <>
+      <Corner slice={[0, 0, 43, 31]} width={22}>
+        {art}
+      </Corner>
+      <span aria-hidden="true" className="absolute inset-y-[17px] -left-px w-[7.1px] bg-white" />
+      <Corner bottom slice={[0, 37, 43, 31]} width={22}>
+        {art}
+      </Corner>
+      <Corner right slice={[63, 0, 31, 31]} width={17}>
+        {art}
+      </Corner>
+      <Corner right bottom slice={[63, 37, 31, 31]} width={17}>
+        {art}
+      </Corner>
+    </>
+  );
+}
+
+function SentFrame() {
+  const art = (
+    <>
+      {SENT_BUBBLE_MASK.map((d) => (
+        <path key={d} d={d} fill="#FFFFFF" />
+      ))}
+      <rect x="-5" y="-5" width="5.5" height="78" fill="#FFFFFF" />
+      <rect x="93" y="-5" width="7" height="78" fill="#FFFFFF" />
+      <rect x="-5" y="-5" width="104" height="5.5" fill="#FFFFFF" />
+      <rect x="-5" y="67.5" width="104" height="5.5" fill="#FFFFFF" />
+    </>
+  );
+
+  return (
+    <>
+      <Corner slice={[0, 0, 31, 31]} width={17}>
+        {art}
+      </Corner>
+      <Corner bottom slice={[0, 37, 31, 31]} width={17}>
+        {art}
+      </Corner>
+      <Corner right slice={[51, 0, 43, 31]} width={22}>
+        {art}
+      </Corner>
+      <span aria-hidden="true" className="absolute inset-y-[17px] -right-px w-[7.4px] bg-white" />
+      <Corner right bottom slice={[51, 37, 43, 31]} width={22}>
+        {art}
+      </Corner>
+    </>
+  );
+}
+
+function HeartTapback(props: { y: number }) {
+  return (
+    <svg
+      viewBox="0 0 117 115"
+      aria-hidden="true"
+      className="absolute -top-[15px] -right-[15px] z-10 size-8"
+    >
+      <path d={TAPBACK_RIGHT} fill={blueAt(props.y)} stroke="#FFFFFF" />
+      <path fillRule="evenodd" clipRule="evenodd" d={TAPBACK_HEART} fill="#FF69B4" />
+    </svg>
+  );
+}
+
+function Sent(props: { text: string; top: number; bottom: number; delivered?: boolean }) {
+  return (
+    <div className="relative z-10 flex w-full flex-col">
+      <div className="h-1" />
+      <div className="flex">
+        <div className="flex-1" />
+        <div
+          className="relative max-w-[75%] flex-none py-[7px] pr-[18px] pl-[13px] break-words text-white"
+          style={{
+            backgroundImage: `linear-gradient(${blueAt(props.top)}, ${blueAt(props.bottom)})`,
+          }}
+        >
+          <SentFrame />
+          <p className="relative text-left text-[14px] leading-[20px] whitespace-pre-wrap">
+            {props.text}
+          </p>
+        </div>
+      </div>
+      {props.delivered ? (
+        <div className="pt-1 pr-1 text-right text-[10px] leading-[15px] text-gray-500">
+          Delivered
+        </div>
+      ) : null}
+      <div className="h-1" />
+    </div>
+  );
+}
+
+function Received(props: { text: string; tapbackY?: number }) {
+  return (
+    <div className="relative z-10 flex w-full flex-col">
+      <div className="h-1" />
+      {props.tapbackY === undefined ? null : <div className="h-2" />}
+      <div className={cn("pb-0.5 pl-4 text-[10px] leading-[15px]", MUTED_FOREGROUND)}>Poke</div>
+      <div className="flex">
+        <div className="relative max-w-[75%] flex-none bg-[#F3F4F6] py-[7px] pr-[13px] pl-[18px] break-words text-gray-900">
+          <ReceivedFrame />
+          <p className="relative text-left text-[14px] leading-[20px] whitespace-pre-wrap">
+            {props.text}
+          </p>
+          {props.tapbackY === undefined ? null : <HeartTapback y={props.tapbackY} />}
+        </div>
+        <div className="flex-1" />
+      </div>
+      <div className="h-1" />
+    </div>
+  );
+}
+
+function Composer() {
+  return (
+    <div className="relative z-10 flex w-full items-end gap-2 p-2">
+      <span
+        className={cn(
+          "flex size-11 shrink-0 items-center justify-center rounded-full backdrop-blur-sm",
+          SECONDARY_80,
+          MUTED_FOREGROUND,
+        )}
+        style={CONTROL_SHADOW}
+      >
+        <Phosphor className="size-6" d={PAPERCLIP} />
+      </span>
+      <div
+        className={cn(
+          "flex min-h-11 min-w-0 flex-1 items-center overflow-hidden rounded-[27px] px-2 py-1 backdrop-blur-sm",
+          SECONDARY_80,
+        )}
+        style={CONTROL_SHADOW}
+      >
+        <div className="min-w-0 flex-1 overflow-hidden">
+          <p
+            className={cn(
+              "truncate px-2 py-2 text-[15px] leading-[24px] font-medium",
+              MUTED_FOREGROUND,
+            )}
+          >
+            Message
+          </p>
+        </div>
+        <div className="relative flex shrink-0 items-center gap-1 pl-1">
+          <span
+            className={cn("flex size-8 items-center justify-center rounded-full", MUTED_FOREGROUND)}
+          >
+            <Phosphor className="size-6" d={STICKER} />
+          </span>
+        </div>
+      </div>
+      <span
+        className={cn(
+          "flex size-11 shrink-0 items-center justify-center rounded-full backdrop-blur-sm",
+          SECONDARY_80,
+          MUTED_FOREGROUND,
+        )}
+        style={CONTROL_SHADOW}
+      >
+        <Phosphor className="size-8" d={MICROPHONE} />
+      </span>
+    </div>
+  );
+}
+
+/** OpenPoke's chat screen as `ChatInterface` renders it: grouped bubbles, a tapback, Delivered and the composer. */
+export function OpenpokeChat() {
+  return (
+    <Panel>
+      <ScreenHeader solid title="" />
+      <div className="flex min-h-0 flex-1 flex-col bg-white pb-6">
+        <div className="flex min-h-0 flex-1 flex-col justify-end overflow-hidden px-4 pt-2 pb-3">
+          <div className="flex flex-col gap-3">
+            <div className="flex flex-col items-end gap-1">
+              <Sent text="morning" top={76} bottom={110} />
+              <Sent text="anything important in my inbox?" top={122} bottom={156} />
+            </div>
+            <div className="flex flex-col items-start gap-1">
+              <Received text="morning. give me a sec" />
+              <Received text="two worth a look: stripe flagged a disputed charge, and sarah sent back the redlines" />
+            </div>
+            <div className="flex flex-col items-end gap-1">
+              <Sent
+                text="reply to sarah, i'll have notes to her by friday"
+                top={350}
+                bottom={404}
+              />
+            </div>
+            <div className="flex flex-col items-start gap-1">
+              <Received
+                text="drafted from your work account: “thanks sarah, notes on the redlines by friday.” send it?"
+                tapbackY={451}
+              />
+            </div>
+            <div className="flex flex-col items-end gap-1">
+              <Sent delivered text="send it" top={543} bottom={577} />
+            </div>
+          </div>
+        </div>
+        <Composer />
+      </div>
+    </Panel>
+  );
+}
+
+function GravatarMysteryPerson() {
+  return (
+    <svg viewBox="0 0 200 200" aria-hidden="true" className="size-full">
+      <rect width="200" height="200" fill="#C5C5C5" />
+      <ellipse cx="100" cy="103" rx="43" ry="48" fill="#FFFFFF" />
+      <rect x="80" y="135" width="40" height="25" fill="#FFFFFF" />
+      <path d="M28 200C28 168 56 152 100 152S172 168 172 200Z" fill="#FFFFFF" />
+    </svg>
   );
 }
 
 const accounts = [
-  { service: "Gmail", detail: "daniel@gmail.com", monogram: "M", primary: true },
-  { service: "Gmail", detail: "work@company.io", monogram: "M", primary: false },
-  { service: "Google Calendar", detail: "daniel@gmail.com", monogram: "17", primary: false },
-] as const;
+  { email: "min@gmail.com", primary: true },
+  { email: "min@company.com", primary: false },
+  { email: "min@school.edu", primary: false },
+];
 
+/** OpenPoke's Connections screen as `ConnectionsScreen` renders it: connected Gmail accounts, the Primary badge and Add Account. */
 export function OpenpokeConnections() {
   return (
-    <PhoneScreen variant="grouped">
-      <StatusBar />
-      <div className="flex flex-1 flex-col px-4">
-        <h1 className={`pt-3 text-[34px] font-bold tracking-[0.37px] ${LABEL_PRIMARY}`}>
-          Connections
-        </h1>
+    <Panel>
+      <ScreenHeader title="Connections" />
+      <div className="flex flex-col px-4 py-6">
+        <div className="flex flex-col gap-4">
+          <h2 className="px-1 text-[14px] leading-[20px] font-semibold tracking-wide text-black">
+            EMAIL ACCOUNTS
+          </h2>
 
-        <p
-          className={`px-4 pt-6 pb-[7px] text-[13px] tracking-[0.06em] uppercase ${LABEL_SECONDARY}`}
-        >
-          Accounts
-        </p>
-        <div className={`overflow-hidden rounded-[10px] ${CELL}`}>
-          {accounts.map((account, i) => (
-            <div
-              key={account.detail + account.service}
-              className="relative flex h-[60px] items-center gap-4 px-4"
-            >
-              {i > 0 ? (
-                <span
-                  className={`absolute top-0 right-0 left-[68px] border-t-[0.5px] ${HAIRLINE}`}
-                />
-              ) : null}
-              {account.monogram === "M" ? (
-                <span
-                  className={`flex size-9 shrink-0 items-center justify-center rounded-full border-[0.5px] bg-white text-[15px] font-semibold text-[#EA4335] dark:border-transparent dark:bg-[#2C2C2E] ${HAIRLINE}`}
-                >
-                  M
-                </span>
-              ) : (
-                <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[#4285F4] text-[13px] font-semibold text-white">
-                  17
-                </span>
-              )}
-              <span className="min-w-0 flex-1">
-                <span className={`block truncate text-[17px] ${LABEL_PRIMARY}`}>
-                  {account.service}
-                </span>
-                <span className={`block truncate text-[13px] ${LABEL_SECONDARY}`}>
-                  {account.detail}
-                </span>
-              </span>
-              {account.primary ? <span className="text-[17px] text-[#8E8E93]">Primary</span> : null}
-              <CellChevron />
-            </div>
-          ))}
-        </div>
-        <p className={`px-4 pt-[7px] text-[13px] leading-[18px] ${LABEL_SECONDARY}`}>
-          Poke can read, draft, and archive on connected accounts. It always asks before sending.
-        </p>
+          <div className="flex w-full flex-col overflow-hidden rounded-[16px] border border-gray-200 bg-gray-50">
+            {accounts.map((account, index) => (
+              <div key={account.email}>
+                {index > 0 ? <div className="h-px bg-gray-200" /> : null}
+                <div className="flex w-full items-center gap-3 p-4 text-left text-[14px] leading-[20px] whitespace-nowrap">
+                  <div className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-[6px]">
+                    <GravatarMysteryPerson />
+                  </div>
+                  <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                    <div className="flex w-full items-center gap-2 text-[14px] leading-tight font-medium">
+                      <span className="truncate">{account.email}</span>
+                      {account.primary ? (
+                        <span className="inline-flex h-5 shrink-0 items-center rounded-full border border-transparent bg-[oklch(0.97_0_0)] px-2 py-0.5 text-[12px] leading-[16px] font-semibold">
+                          Primary
+                        </span>
+                      ) : null}
+                    </div>
+                  </div>
+                  <div className="flex shrink-0 items-center gap-2">
+                    <span aria-hidden="true" className={MUTED_FOREGROUND}>
+                      ›
+                    </span>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
 
-        <div className={`mt-6 flex h-11 items-center rounded-[10px] px-4 ${CELL}`}>
-          <span className={`text-[17px] ${SYSTEM_BLUE}`}>Add Account</span>
+          <div className="flex h-9 w-full items-center justify-center rounded-[14px] border border-[oklch(0.922_0_0)] bg-white px-4 py-2 text-[14px] leading-[20px] font-medium shadow-xs">
+            Add Account
+          </div>
         </div>
       </div>
-      <div className="pt-4">
-        <HomeIndicator />
-      </div>
-    </PhoneScreen>
+    </Panel>
   );
 }

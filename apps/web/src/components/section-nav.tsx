@@ -1,9 +1,10 @@
 "use client";
 
 import { IconArrowLeft } from "@central-icons-react/round-outlined-radius-2-stroke-1.5";
-import { cn } from "cn";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+
+import { cn } from "~/lib/cn";
 
 type NavItem = {
   id: string;
@@ -42,7 +43,7 @@ function SectionNav({ items, className }: { items: NavItem[]; className?: string
       <div className="flex flex-col gap-4">
         <Link
           href="/"
-          className="flex items-center gap-1.5 text-2xs font-medium tracking-widest text-foreground/60 uppercase transition-colors hover:text-foreground"
+          className="flex items-center gap-1.5 text-2xs font-medium text-foreground/60 transition-colors hover:text-foreground"
         >
           <IconArrowLeft size={12} />
           Home
@@ -54,7 +55,7 @@ function SectionNav({ items, className }: { items: NavItem[]; className?: string
               <a
                 href={`#${item.id}`}
                 className={cn(
-                  "text-2xs tracking-widest text-foreground/30 uppercase transition-colors duration-200 hover:text-foreground/60",
+                  "text-2xs text-foreground/30 transition-colors duration-200 hover:text-foreground/60",
                   active === i && "text-foreground/80",
                 )}
               >
@@ -67,7 +68,7 @@ function SectionNav({ items, className }: { items: NavItem[]; className?: string
 
       <a
         href="#top"
-        className="text-2xs tracking-widest text-foreground/30 uppercase transition-colors hover:text-foreground/60"
+        className="text-2xs text-foreground/30 transition-colors hover:text-foreground/60"
       >
         ↑ Back to top
       </a>

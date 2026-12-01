@@ -21,7 +21,7 @@ function read(slug: string) {
   return { content, meta };
 }
 
-export function getWritingPosts(): WritingMeta[] {
+export function getWritingPosts() {
   if (!fs.existsSync(root)) return [];
 
   return fs
@@ -36,7 +36,7 @@ export async function getWritingContent(slug: string) {
 }
 
 /** Heading and section ids, shared by MDX headings, case-study sections, and their nav. */
-export function slugify(text: string): string {
+export function slugify(text: string) {
   return text
     .toLowerCase()
     .replace(/[^\w\s-]/g, "")
@@ -45,7 +45,7 @@ export function slugify(text: string): string {
     .replace(/^-|-$/g, "");
 }
 
-export function extractHeadings(content: string): { id: string; label: string }[] {
+export function extractHeadings(content: string) {
   return [...content.matchAll(/^##\s+(.+)$/gm)].map((match) => {
     const label = match[1]!.trim();
     return { id: slugify(label), label };

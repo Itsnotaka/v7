@@ -1,0 +1,18 @@
+{
+  "name": "@workspace/lint",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "node --test src/",
+    "typecheck": "tsrs"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "oxlint": "^1.94.0",
+    "tsrs": "catalog:"
+  }
+}

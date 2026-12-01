@@ -2,14 +2,9 @@ import type { Metadata } from "next";
 import type * as React from "react";
 
 import { Analytics } from "@vercel/analytics/next";
-import { DialRoot } from "dialkit";
 import localFont from "next/font/local";
 
-import "../styles/globals.css";
-import "dialkit/styles.css";
-
-import { FooterBoard } from "~/components/footer-board";
-import { Providers } from "~/components/providers";
+import "../styles/theme.css";
 
 const title = "Daniel — Product Designer";
 const description =
@@ -26,13 +21,8 @@ export const metadata: Metadata = {
 const sans = localFont({
   src: [
     {
-      path: "../../public/fonts/InterVariable.ttf",
+      path: "../../public/fonts/InterVariable.woff2",
       style: "normal",
-      weight: "100 900",
-    },
-    {
-      path: "../../public/fonts/InterVariable-Italic.ttf",
-      style: "italic",
       weight: "100 900",
     },
   ],
@@ -40,61 +30,59 @@ const sans = localFont({
   display: "swap",
 });
 
+const geistMono = localFont({
+  src: [
+    { path: "../../public/fonts/GeistMono-Variable.woff2", style: "normal", weight: "100 900" },
+  ],
+  variable: "--font-geist-mono",
+  display: "swap",
+  preload: false,
+});
+
 const mono = localFont({
   src: [
     {
-      path: "../../public/fonts/BerkeleyMono-Regular.ttf",
+      path: "../../public/fonts/BerkeleyMono-Regular.woff2",
       style: "normal",
       weight: "400",
     },
     {
-      path: "../../public/fonts/BerkeleyMono-Oblique.ttf",
+      path: "../../public/fonts/BerkeleyMono-Oblique.woff2",
       style: "italic",
       weight: "400",
     },
     {
-      path: "../../public/fonts/BerkeleyMono-Bold.ttf",
+      path: "../../public/fonts/BerkeleyMono-Bold.woff2",
       style: "normal",
       weight: "700",
     },
     {
-      path: "../../public/fonts/BerkeleyMono-Bold-Oblique.ttf",
+      path: "../../public/fonts/BerkeleyMono-Bold-Oblique.woff2",
       style: "italic",
       weight: "700",
     },
   ],
   variable: "--font-berkeley-mono",
   display: "swap",
+  preload: false,
 });
 
-const semiMono = localFont({
-  src: [
-    {
-      path: "../../public/fonts/RecursiveVariable.woff2",
-      style: "oblique 0deg 15deg",
-      weight: "300 1000",
-    },
-  ],
-  variable: "--font-recursive",
-  display: "swap",
-});
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const { DevDials } =
+    process.env.NODE_ENV === "development"
+      ? await import("~/components/dev-dials")
+      : { DevDials: () => null };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${sans.variable} ${mono.variable} ${semiMono.variable}`}
+      className={`${sans.variable} ${mono.variable} ${geistMono.variable}`}
     >
       <body className="antialiased">
-        <Providers>
-          <div className="isolate">
-            {children}
-            <FooterBoard />
-          </div>
-          <DialRoot />
-          <Analytics />
-        </Providers>
+        <div className="isolate">{children}</div>
+        <DevDials />
+        <Analytics />
       </body>
     </html>
   );

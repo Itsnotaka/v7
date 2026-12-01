@@ -1,29 +1,37 @@
 import "server-only";
-import type { Listening } from "~/features/home/desk/player";
+import type { Track } from "~/utils/spotify";
 
 import { getSpotifyState } from "~/lib/spotify-status";
 import { getVisitState, visitLabel } from "~/lib/visit-status";
 
+export type Listening =
+  | { kind: "playing"; track: Track }
+  | { kind: "played"; track: Track }
+  | { kind: "idle" }
+  | { kind: "offline" };
+
 export type Now = { listening: Listening; visit: string | null };
 
-async function getListening(): Promise<Listening> {
+async function getListening() {
   try {
     const song = await getSpotifyState();
 
-    if (!song.connected) return { kind: "offline" };
-    if (!song.track) return { kind: "idle" };
+    if (!song.connected) return { kind: "offline" } satisfies Listening;
+    if (!song.track) return { kind: "idle" } satisfies Listening;
 
-    return song.source === "live" && song.playing
-      ? { kind: "playing", track: song.track }
-      : { kind: "played", track: song.track };
+    return (
+      song.source === "live" && song.playing
+        ? { kind: "playing", track: song.track }
+        : { kind: "played", track: song.track }
+    ) satisfies Listening;
   } catch {
-    return { kind: "offline" };
+    return { kind: "offline" } satisfies Listening;
   }
 }
 
 /** What the desk's "Now" column shows: Spotify playback and the latest visitor's city. */
-export async function getNow(): Promise<Now> {
+export async function getNow() {
   const [listening, visit] = await Promise.all([getListening(), getVisitState()]);
 
-  return { listening, visit: visitLabel(visit) };
+  return { listening, visit: visitLabel(visit) } satisfies Now;
 }

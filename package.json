@@ -10,15 +10,17 @@
     "fmt:classes": "pnpm dlx @tailwindcss/cli canonicalize --css apps/web/src/styles/theme.css",
     "lint": "oxlint --fix",
     "typecheck": "turbo run typecheck",
-    "vendor:nyte-ui": "node scripts/vendor-nyte-ui.mjs"
+    "vendor:nyte-ui": "node scripts/vendor-nyte-ui.mjs",
+    "nyte:shots": "node scripts/nyte-shots/capture.mjs"
   },
   "devDependencies": {
-    "@shadcn/lint": "^0.2.3",
-    "oxfmt": "^0.74.0",
-    "oxlint": "^1.89.0",
-    "oxlint-tsgolint": "^7.0.2005",
-    "turbo": "^2.11.10",
+    "@interfere/landmines": "^0.1.1",
+    "@shadcn/lint": "^0.2.5",
+    "oxfmt": "^0.79.0",
+    "oxlint": "^1.94.0",
+    "oxlint-tsgolint": "^7.0.2007",
+    "turbo": "^2.11.12",
     "typescript": "catalog:"
   },
-  "packageManager": "pnpm@12.15.0"
+  "packageManager": "pnpm@12.21.0"
 }

@@ -267,10 +267,10 @@ const experienceItems: ExperienceItem[] = [
   },
 ];
 
-export function getExperienceItems(): ExperienceItem[] {
+export function getExperienceItems() {
   return [...experienceItems].sort((a, b) => a.order - b.order);
 }
 
-export function getExperienceItem(slug: string): ExperienceItem | undefined {
+export function getExperienceItem(slug: string) {
   return experienceItems.find((item) => item.slug === slug);
 }

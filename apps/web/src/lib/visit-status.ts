@@ -57,18 +57,11 @@ function country(value: string | null) {
   if (!text) return null;
   if (!/^[A-Za-z]{2}$/.test(text)) return text;
 
-  const code = text.toUpperCase();
-  const label = displayName(code);
+  const label = displayName(text);
 
-  if (label && label !== code) return tidy(label);
+  if (label && label !== text) return tidy(label);
 
-  return code;
-}
-
-function region(value: string | null) {
-  const text = decode(value);
-  if (!text) return null;
-  return /^[A-Za-z0-9]{1,8}$/.test(text) ? text.toUpperCase() : text;
+  return text;
 }
 
 function createVisit(
@@ -76,7 +69,7 @@ function createVisit(
   regionValue: string | null,
   countryValue: string | null,
 ) {
-  const city = decode(cityValue) || region(regionValue);
+  const city = decode(cityValue) || decode(regionValue);
   const countryName = country(countryValue);
 
   if (!city || !countryName) return null;
@@ -112,7 +105,7 @@ export function visitLabel(visit: VisitState | null) {
 }
 
 /** This visitor's city from Vercel's geo headers, or the last stored one when the headers are missing. */
-export async function getVisitState(): Promise<VisitState | null> {
+export async function getVisitState() {
   try {
     const head = await headers();
     const cached = parseVisit(await redis.get(visitKey));
