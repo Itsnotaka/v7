@@ -10,7 +10,8 @@
     "next-env.d.ts",
     ".turbo",
     ".next",
-    "packages/nyte-ui"
+    "packages/nyte-ui",
+    "apps/web/src/components/ui/liquid-glass"
   ],
   "plugins": ["react", "nextjs", "import", "oxc", "react-perf", "typescript"],
   "jsPlugins": ["@shadcn/lint", "./packages/lint/src/index.ts"],

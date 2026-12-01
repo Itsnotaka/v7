@@ -70,7 +70,7 @@ export function GridHero(props: {
 
   return (
     <div className="@container relative size-full">
-      <main className="relative isolate grid min-h-full grid-cols-2 grid-rows-[auto_minmax(min-content,1fr)] content-stretch gap-4 overflow-clip bg-paper p-5 text-type @5xl:grid-cols-6 @5xl:grid-rows-[7.5rem_repeat(3,minmax(min-content,1fr))] @5xl:gap-6 @5xl:p-8">
+      <div className="relative isolate grid min-h-full grid-cols-2 grid-rows-[auto_minmax(min-content,1fr)] content-stretch gap-4 overflow-clip bg-paper p-5 text-type @5xl:grid-cols-6 @5xl:grid-rows-[7.5rem_repeat(3,minmax(min-content,1fr))] @5xl:gap-6 @5xl:p-8">
         <SignatureWall
           signatures={props.signatures}
           marks={props.wall}
@@ -127,7 +127,7 @@ export function GridHero(props: {
         </div>
 
         {props.ink}
-      </main>
+      </div>
     </div>
   );
 }

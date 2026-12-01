@@ -14,7 +14,7 @@ export function ChapterPage(props: {
   children: ReactNode;
 }) {
   return (
-    <main>
+    <>
       {props.masthead ? (
         <ViewTransition enter="page-in" exit="page-out" default="none">
           {props.masthead}
@@ -23,7 +23,7 @@ export function ChapterPage(props: {
       <ViewTransition enter="sheet-in" exit="sheet-out" default="none">
         <div className={props.className}>{props.children}</div>
       </ViewTransition>
-    </main>
+    </>
   );
 }
 

@@ -14,6 +14,8 @@
     "@nyte-ai/ui": "workspace:*",
     "@pierre/diffs": "1.7.2",
     "@t3-oss/env-nextjs": "^0.13.11",
+    "@ui-sdk/core": "0.1.0-beta.13",
+    "@ui-sdk/react": "0.1.0-beta.13",
     "@upstash/redis": "^1.41.1",
     "@vercel/analytics": "^2.0.1",
     "cloudinary": "^2.11.0",

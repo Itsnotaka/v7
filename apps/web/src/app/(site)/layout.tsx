@@ -14,7 +14,7 @@ export default async function Layout({ children }: LayoutProps<"/">) {
     <>
       <Stage signatures={signatures} />
       <Monogram />
-      {children}
+      <main>{children}</main>
       <Thanks />
       <ChapterEdges chapters={getChapters()} />
     </>

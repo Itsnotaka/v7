@@ -1,6 +1,12 @@
 {
   "$schema": "./node_modules/oxfmt/configuration_schema.json",
-  "ignorePatterns": ["node_modules", "dist", "next-env.d.ts", "packages/nyte-ui"],
+  "ignorePatterns": [
+    "node_modules",
+    "dist",
+    "next-env.d.ts",
+    "packages/nyte-ui",
+    "apps/web/src/components/ui/liquid-glass"
+  ],
   "sortTailwindcss": {
     "stylesheet": "./apps/web/src/styles/theme.css",
     "functions": ["cn", "cva"]

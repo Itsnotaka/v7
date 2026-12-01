@@ -10,15 +10,9 @@ import type { Live } from "./corrosion";
 import { Corrosion } from "./corrosion";
 import { canInk } from "./corrosion-layer";
 
-const FLOOD_MS = 420;
-
 const RIP_MS = 160;
 
-const CUT_AT = 0.6;
-
 const RETURN_MS = 400;
-
-const floodEase = cubicBezier(0.42, 0, 1, 1);
 
 const ripEase = cubicBezier(0, 0, 0.58, 1);
 
@@ -39,14 +33,12 @@ export function useInkCut() {
   const [rip] = useState(() => live(0));
   const [primed, setPrimed] = useState<string>();
   const stop = useRef<(() => void) | undefined>(undefined);
-  const busy = useRef(false);
 
   const arrive = (sheet: HTMLElement) => {
     for (const tile of sheet.querySelectorAll("[data-cut]")) tile.removeAttribute("data-cut");
     flood.set(0);
     spare.set(undefined);
     rip.set(0);
-    busy.current = false;
 
     const work = /^#([a-z0-9-]+)$/.exec(window.location.hash)?.[1];
     if (work && tileIn(sheet, work) && arrivingThroughInk() && !reducedMotion()) {
@@ -76,32 +68,15 @@ export function useInkCut() {
     if (!work) return;
 
     event.preventDefault();
-    if (busy.current) return;
-
-    const push = () => router.push(`/work/${work}`, { transitionTypes: forward });
-    if (reducedMotion() || !canInk()) {
-      push();
-
-      return;
-    }
-
-    busy.current = true;
-    setPrimed(work);
     const tile = tileIn(event.currentTarget, work);
-    if (tile) {
+    if (tile && !reducedMotion() && canInk()) {
+      setPrimed(work);
       spare.set(tileOf(work));
       tile.setAttribute("data-cut", "");
+      stop.current?.();
+      stop.current = play(RIP_MS, (ms) => rip.set(ripEase(ms / RIP_MS)));
     }
-
-    let pushed = false;
-    stop.current?.();
-    stop.current = play(Math.max(FLOOD_MS, RIP_MS), (ms) => {
-      flood.set(floodEase(ms / FLOOD_MS));
-      if (tile) rip.set(ripEase(ms / RIP_MS));
-      if (pushed || ms < CUT_AT * FLOOD_MS) return;
-      pushed = true;
-      push();
-    });
+    router.push(`/work/${work}`, { transitionTypes: forward });
   };
 
   return {

@@ -19,6 +19,8 @@ import { markdownUrl } from "~/lib/llms";
 
 type Params = PageProps<"/work/[slug]">["params"];
 
+export const instant = false;
+
 export function generateStaticParams() {
   return getProjectSlugs().map((slug) => ({ slug }));
 }

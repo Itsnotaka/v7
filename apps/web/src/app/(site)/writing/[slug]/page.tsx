@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 
 import { compileMDX } from "next-mdx-remote/rsc";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
 
 import { ChapterPage, Masthead } from "~/components/chapter";
 import { Paper } from "~/components/ui/paper";
@@ -14,6 +13,8 @@ import { getPost, getWriting, longDate } from "~/features/writing/posts";
 import { markdownUrl } from "~/lib/llms";
 
 type Params = PageProps<"/writing/[slug]">["params"];
+
+export const instant = false;
 
 export function generateStaticParams() {
   return getWriting().posts.map((post) => ({ slug: post.slug }));
@@ -34,15 +35,7 @@ export async function generateMetadata(props: { params: Params }) {
   ) satisfies Metadata;
 }
 
-export default function Page(props: { params: Params }) {
-  return (
-    <Suspense>
-      <Post params={props.params} />
-    </Suspense>
-  );
-}
-
-async function Post(props: { params: Params }) {
+export default async function Page(props: { params: Params }) {
   const { slug } = await props.params;
   const entry = getPost(slug);
   if (!entry) notFound();

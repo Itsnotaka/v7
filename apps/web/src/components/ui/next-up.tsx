@@ -6,6 +6,7 @@ import type { Href } from "~/lib/chapters";
 
 import { cn } from "~/lib/cn";
 
+import { GlassLayer } from "./liquid-glass/glass-layer";
 import { LogoMark } from "./logo-mark";
 
 const tones = {
@@ -38,6 +39,7 @@ export function NextUp(props: {
       href={props.href}
       prefetch
       transitionTypes={props.transitionTypes}
+      data-next=""
       className={cn(
         "group/next -mx-3 flex flex-col gap-3 rounded-xl px-3 py-4 focus-ring-2",
         tone.link,
@@ -58,11 +60,13 @@ export function NextUp(props: {
 
         <span
           aria-hidden="true"
+          data-glass-host=""
           className={cn(
             "grid size-11 shrink-0 place-items-center rounded-full transition-colors sm:size-13",
             tone.button,
           )}
         >
+          <GlassLayer material="tinted" trigger="[data-next]" pull={false} />
           <IconArrowRight className="size-5 transition-transform duration-200 ease-out-quint group-hover/next:translate-x-0.5 motion-reduce:transition-none" />
         </span>
       </span>

@@ -15,6 +15,8 @@ import { flushSync } from "react-dom";
 import type { Mark } from "~/features/stage/signature-wall";
 import type { Signature } from "~/features/stage/signatures";
 
+import { GlassButton } from "~/components/ui/liquid-glass/glass-button";
+import { GlassLayer } from "~/components/ui/liquid-glass/glass-layer";
 import { SignatureWall } from "~/features/stage/signature-wall";
 import { cn } from "~/lib/cn";
 
@@ -164,6 +166,15 @@ export function PeelList(props: {
 }) {
   const { peel, paper, stage } = props;
   const { attachPanel, measureList } = peel;
+  const first = props.entries.toybox[0] ?? props.entries.pages[0];
+  const [lit, setLit] = useState(first?.href);
+  const [fading, setFading] = useState<WhatEntry["href"]>();
+  const light = (href: WhatEntry["href"]) => {
+    if (href === lit) return;
+    setFading(lit);
+    setLit(href);
+  };
+  const faded = (href: WhatEntry["href"]) => setFading((now) => (now === href ? undefined : now));
   const place =
     paper && stage
       ? { top: paper.y + gutter, right: stage.width - paper.x - paper.width + gutter }
@@ -189,9 +200,21 @@ export function PeelList(props: {
           title="Toybox"
           icon={IconPuzzle}
           entries={props.entries.toybox}
+          lit={lit}
+          fading={fading}
+          onLight={light}
+          onFaded={faded}
           onPick={peel.close}
         />
-        <Group title="Pages" entries={props.entries.pages} onPick={peel.close} />
+        <Group
+          title="Pages"
+          entries={props.entries.pages}
+          lit={lit}
+          fading={fading}
+          onLight={light}
+          onFaded={faded}
+          onPick={peel.close}
+        />
       </div>
     </nav>
   );
@@ -311,38 +334,40 @@ export function WhatButton(props: { peel: Peel }) {
   const { attachTrigger } = peel;
 
   return (
-    <button
-      ref={attachTrigger}
-      type="button"
-      aria-expanded={peel.open}
-      aria-controls={peel.id}
-      onClick={peel.toggle}
-      onPointerEnter={(event) => peekWithMouse(peel, event)}
-      onPointerLeave={() => peel.setPeeking(false)}
-      onFocus={(event) => {
-        if (event.currentTarget.matches(":focus-visible")) peel.setPeeking(true);
-      }}
-      onBlur={() => peel.setPeeking(false)}
-      className="group/what inline-flex min-h-8 items-center gap-2 rounded-full bg-type/5 py-1.25 pr-2.5 pl-3 text-ui font-medium text-type/75 focus-ring-2 outline-type transition-colors hover:bg-type/9 hover:text-type aria-expanded:bg-type/9 aria-expanded:text-type"
-    >
-      <span className="sr-only">Photographs, writing, about and the toybox</span>
-      {corner.map((Glyph, index) => (
-        <Glyph
-          key={index}
+    <GlassButton asChild material="tinted">
+      <button
+        ref={attachTrigger}
+        type="button"
+        aria-expanded={peel.open}
+        aria-controls={peel.id}
+        onClick={peel.toggle}
+        onPointerEnter={(event) => peekWithMouse(peel, event)}
+        onPointerLeave={() => peel.setPeeking(false)}
+        onFocus={(event) => {
+          if (event.currentTarget.matches(":focus-visible")) peel.setPeeking(true);
+        }}
+        onBlur={() => peel.setPeeking(false)}
+        className="group/what bg-stage text-ui text-ink focus-ring-2 outline-type"
+      >
+        <span className="sr-only">Photographs, writing, about and the toybox</span>
+        {corner.map((Glyph, index) => (
+          <Glyph
+            key={index}
+            ariaHidden
+            mode="raw"
+            size="1.125em"
+            style={{ transitionDelay: `${index * 30}ms` }}
+            className="shrink-0 transition-transform duration-200 group-hover/what:-translate-y-px motion-reduce:transition-none"
+          />
+        ))}
+        <IconArrowUpRight
           ariaHidden
           mode="raw"
-          size="1.125em"
-          style={{ transitionDelay: `${index * 30}ms` }}
-          className="shrink-0 transition-transform duration-200 group-hover/what:-translate-y-px motion-reduce:transition-none"
+          size="1em"
+          className="shrink-0 opacity-60 transition-transform duration-200 *:stroke-2 *:[vector-effect:non-scaling-stroke] group-hover/what:translate-x-px group-hover/what:-translate-y-px group-aria-expanded/what:rotate-180 motion-reduce:transition-none"
         />
-      ))}
-      <IconArrowUpRight
-        ariaHidden
-        mode="raw"
-        size="1em"
-        className="shrink-0 opacity-60 transition-transform duration-200 *:stroke-2 *:[vector-effect:non-scaling-stroke] group-hover/what:translate-x-px group-hover/what:-translate-y-px group-aria-expanded/what:rotate-180 motion-reduce:transition-none"
-      />
-    </button>
+      </button>
+    </GlassButton>
   );
 }
 
@@ -350,6 +375,10 @@ function Group(props: {
   title: string;
   icon?: Glyph;
   entries: readonly WhatEntry[];
+  lit: WhatEntry["href"] | undefined;
+  fading: WhatEntry["href"] | undefined;
+  onLight: (href: WhatEntry["href"]) => void;
+  onFaded: (href: WhatEntry["href"]) => void;
   onPick: () => void;
 }) {
   const id = useId();
@@ -357,7 +386,7 @@ function Group(props: {
 
   return (
     <section aria-labelledby={id} className="flex flex-col gap-1.5">
-      <h2 id={id} className="flex items-center gap-1.5 font-mono text-kicker text-ink/90">
+      <h2 id={id} className="flex items-center gap-1.5 px-3 font-mono text-kicker text-ink/90">
         {props.icon ? (
           <props.icon ariaHidden mode="raw" size="1.125em" className="shrink-0" />
         ) : null}
@@ -371,12 +400,21 @@ function Group(props: {
               prefetch
               transitionTypes={sheetTypes}
               onClick={props.onPick}
-              className="group/row flex items-center gap-1.5 rounded-sm focus-ring-2 outline-ink"
+              onPointerEnter={() => props.onLight(entry.href)}
+              onFocus={() => props.onLight(entry.href)}
+              onTransitionEnd={(event) => {
+                if (event.target instanceof HTMLCanvasElement && props.lit !== entry.href)
+                  props.onFaded(entry.href);
+              }}
+              data-glass-host=""
+              data-lit={props.lit === entry.href ? "" : undefined}
+              className="flex items-center gap-1.5 rounded-full px-3 py-1 focus-ring-2 outline-ink [&>canvas]:opacity-0 [&>canvas]:transition-opacity [&>canvas]:duration-200 [&>canvas]:ease-out-gentle data-lit:[&>canvas]:opacity-100 motion-reduce:[&>canvas]:transition-none data-lit:[&>canvas]:starting:opacity-0"
             >
+              {props.lit === entry.href || props.fading === entry.href ? (
+                <GlassLayer tint={0.12} pull={false} />
+              ) : null}
               <RowGlyph href={entry.href} />
-              <span className="text-body font-medium decoration-ink/50 underline-offset-3 group-hover/row:underline">
-                {entry.title}
-              </span>
+              <span className="text-body font-medium">{entry.title}</span>
             </Link>
           </li>
         ))}
