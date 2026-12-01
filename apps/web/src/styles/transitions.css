@@ -1,0 +1,228 @@
+:root {
+  --ink-morph: 300ms;
+}
+
+::view-transition {
+  pointer-events: none;
+}
+
+html:not(:active-view-transition-type(nav-forward, nav-back, nav-across))::view-transition-group(*),
+html:not(
+    :active-view-transition-type(nav-forward, nav-back, nav-across)
+  )::view-transition-image-pair(*),
+html:not(:active-view-transition-type(nav-forward, nav-back, nav-across))::view-transition-old(*),
+html:not(:active-view-transition-type(nav-forward, nav-back, nav-across))::view-transition-new(*) {
+  animation: none;
+}
+
+html:active-view-transition-type(nav-forward, nav-back, nav-across)::view-transition-group(root) {
+  animation-duration: 150ms;
+}
+
+html:active-view-transition-type(nav-forward):active-view-transition-type(
+    ink
+  )::view-transition-old(.page-out),
+html:active-view-transition-type(nav-forward):active-view-transition-type(
+    sheet
+  )::view-transition-old(.page-out),
+html:active-view-transition-type(nav-forward):active-view-transition-type(
+    sheet
+  )::view-transition-old(.sheet-out),
+html:active-view-transition-type(nav-forward):active-view-transition-type(
+    photo
+  )::view-transition-old(.page-out),
+html:active-view-transition-type(nav-back)::view-transition-old(.page-out) {
+  animation: 150ms ease-in both vt-fade-out;
+}
+
+html:active-view-transition-type(nav-forward):active-view-transition-type(
+    ink
+  )::view-transition-new(.page-in),
+html:active-view-transition-type(nav-forward):active-view-transition-type(
+    ink
+  )::view-transition-new(.sheet-in) {
+  --vt-shift: 0 60px;
+  animation:
+    210ms ease-out 150ms both vt-fade-in,
+    400ms ease-in-out both vt-shift;
+}
+
+html:active-view-transition-type(nav-forward):active-view-transition-type(
+    sheet
+  )::view-transition-new(.page-in),
+html:active-view-transition-type(nav-forward):active-view-transition-type(
+    photo
+  )::view-transition-new(.page-in) {
+  animation: 210ms ease-out 150ms both vt-fade-in;
+}
+
+html:active-view-transition-type(nav-forward):active-view-transition-type(
+    sheet
+  )::view-transition-new(.sheet-in) {
+  animation: 350ms cubic-bezier(0.2, 0, 0, 1) both vt-rise;
+}
+
+html:active-view-transition-type(nav-back)::view-transition-group(.sheet-out) {
+  z-index: 2;
+}
+
+html:active-view-transition-type(nav-back)::view-transition-old(.sheet-out) {
+  animation: 250ms cubic-bezier(0.4, 0, 1, 1) both vt-off;
+}
+
+html:active-view-transition-type(nav-back)::view-transition-new(.page-in),
+html:active-view-transition-type(nav-back)::view-transition-new(.sheet-in) {
+  animation: 150ms ease-out both vt-fade-in;
+}
+
+html:active-view-transition-type(nav-across):active-view-transition-type(
+    to-next
+  )::view-transition-old(.page-out),
+html:active-view-transition-type(nav-across):active-view-transition-type(
+    to-next
+  )::view-transition-old(.sheet-out) {
+  --vt-shift: -60px 0;
+}
+
+html:active-view-transition-type(nav-across):active-view-transition-type(
+    to-next
+  )::view-transition-new(.page-in),
+html:active-view-transition-type(nav-across):active-view-transition-type(
+    to-next
+  )::view-transition-new(.sheet-in) {
+  --vt-shift: 60px 0;
+}
+
+html:active-view-transition-type(nav-across):active-view-transition-type(
+    to-prev
+  )::view-transition-old(.page-out),
+html:active-view-transition-type(nav-across):active-view-transition-type(
+    to-prev
+  )::view-transition-old(.sheet-out) {
+  --vt-shift: 60px 0;
+}
+
+html:active-view-transition-type(nav-across):active-view-transition-type(
+    to-prev
+  )::view-transition-new(.page-in),
+html:active-view-transition-type(nav-across):active-view-transition-type(
+    to-prev
+  )::view-transition-new(.sheet-in) {
+  --vt-shift: -60px 0;
+}
+
+html:active-view-transition-type(nav-across)::view-transition-old(.page-out),
+html:active-view-transition-type(nav-across)::view-transition-old(.sheet-out) {
+  animation:
+    150ms ease-in both vt-fade-out,
+    400ms ease-in-out both reverse vt-shift;
+}
+
+html:active-view-transition-type(nav-across)::view-transition-new(.page-in),
+html:active-view-transition-type(nav-across)::view-transition-new(.sheet-in) {
+  animation:
+    210ms ease-out 150ms both vt-fade-in,
+    400ms ease-in-out both vt-shift;
+}
+
+::view-transition-group(.scrap) {
+  animation-duration: var(--ink-morph);
+  animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+html:active-view-transition-type(nav-back)::view-transition-group(.scrap) {
+  animation-duration: 250ms;
+}
+
+::view-transition-old(.scrap),
+::view-transition-new(.scrap) {
+  height: 100%;
+  object-fit: contain;
+}
+
+html:active-view-transition-type(nav-forward):active-view-transition-type(
+    ink
+  )::view-transition-image-pair(.scrap) {
+  animation: var(--ink-morph) cubic-bezier(0.4, 0, 0.2, 1) both vt-tilt;
+}
+
+::view-transition-group(.title) {
+  animation-duration: 300ms;
+  animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+::view-transition-old(.title) {
+  animation: 100ms linear both vt-fade-out;
+}
+
+::view-transition-new(.title) {
+  animation: 100ms linear both vt-fade-in;
+}
+
+::view-transition-group(.photo) {
+  animation-duration: 300ms;
+  animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+html:active-view-transition-type(nav-back)::view-transition-group(.photo) {
+  animation-duration: 250ms;
+}
+
+::view-transition-old(.photo),
+::view-transition-new(.photo) {
+  height: 100%;
+  overflow: clip;
+  object-fit: cover;
+}
+
+@keyframes vt-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes vt-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes vt-shift {
+  from {
+    translate: var(--vt-shift);
+  }
+}
+
+@keyframes vt-rise {
+  from {
+    translate: 0 100vh;
+  }
+}
+
+@keyframes vt-off {
+  to {
+    translate: 0 100vh;
+  }
+}
+
+@keyframes vt-tilt {
+  45% {
+    rotate: -2.5deg;
+    translate: 0 -8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-image-pair(*) {
+    animation: none !important;
+  }
+
+  html:active-view-transition-type(nav-forward, nav-back, nav-across)::view-transition-old(*) {
+    animation: 150ms ease both vt-fade-out !important;
+  }
+
+  html:active-view-transition-type(nav-forward, nav-back, nav-across)::view-transition-new(*) {
+    animation: 150ms ease both vt-fade-in !important;
+  }
+}

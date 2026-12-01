@@ -1,0 +1,75 @@
+---
+title: PartyKit
+kicker: Work - PartyKit (Acquired by Cloudflare)
+lede: "Real-time collaboration on the edge."
+link: https://blog.partykit.io/posts/flow-and-partykit-collaboration
+linkLabel: "The case study on the PartyKit blog"
+---
+
+I was PartyKit's demo and community engineer, working with Sunil Pai. The first thing I sent was a one-word fix: the docs told you to handle a socket opening with `onConnect`, which the React hook doesn't have, so the handler never ran.
+
+{/* prettier-ignore */}
+```diff
+--- a/apps/docs/src/content/docs/reference/partysocket-api.md
++++ b/apps/docs/src/content/docs/reference/partysocket-api.md
+@@ -69,7 +69,7 @@ const Component = () => {
+ 
+     // in addition, you can provide socket lifecycle event handlers
+     // (equivalent to using ws.addEventListener in an effect hook)
+-    onConnect() {
++    onOpen() {
+       console.log("connected");
+     },
+     onMessage(e) {
+```
+
+A month later I wrote [a post for the PartyKit blog](https://blog.partykit.io/posts/flow-and-partykit-collaboration). Its main star was Flow, a project I'd made before, which brings multiplayer to a single website on PartyKit. Flow's notes kept duplicating when they synced, and the post walks through my fix: a y-partykit server that loads each note from our own database and writes it back. Trimmed from the post:
+
+```ts
+return onConnect(conn, party, {
+  async load() {
+    const doc = new Y.Doc();
+    const { document } = await db
+      .selectFrom("Note")
+      .select("Note.document")
+      .where("id", "=", party.id)
+      .executeTakeFirstOrThrow();
+
+    if (document) {
+      Y.applyUpdate(doc, new Uint8Array(Object.values(JSON.parse(document.toString()))));
+    }
+    return doc;
+  },
+  callback: {
+    handler: async (doc) => {
+      const state = Y.encodeStateAsUpdate(doc);
+      await db
+        .updateTable("Note")
+        .set({ document: Buffer.from(JSON.stringify(state)) })
+        .where("Note.id", "=", party.id)
+        .execute();
+    },
+  },
+});
+```
+
+The fix was later merged into y-partykit itself, in [#851](https://github.com/partykit/partykit/pull/851). A room now loads its document once, however many connections arrive at the same time.
+
+{/* prettier-ignore */}
+```diff
+--- a/packages/y-partykit/src/index.ts
++++ b/packages/y-partykit/src/index.ts
+@@ -538,5 +540,11 @@ export async function onConnect(
+   const options = { ...opts };
+ 
+   // get doc, initialize if it does not exist yet
+-  const doc = await getYDoc(room, options);
++  if (!getYDocPromises.has(room.id)) {
++    getYDocPromises.set(room.id, getYDoc(room, options));
++  }
++  const doc = await getYDocPromises.get(room.id)!;
++
++  getYDocPromises.delete(room.id);
++
+   doc.conns.set(conn, new Set());
+```

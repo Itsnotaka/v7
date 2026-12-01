@@ -1,0 +1,87 @@
+---
+title: Nyte
+kicker: "Building - Nyte"
+lede: "The agent loop was the easy part."
+link: https://github.com/interfaces-lab/nyte
+linkLabel: "Source on GitHub: interfaces-lab/nyte"
+---
+
+I've liked recreating things since the very beginning of my coding journey, from inspecting a website's CSS to rebuilding products other people made. Nyte is a product I built from scratch after months of working with agent SDKs from other providers. Each of them has an established coding agent behind it, and none of them is meant for general use, so I started Nyte to build a universal core.
+
+The cores I tried:
+
+<Cores
+  items={[
+    { src: "/nyte/cores/pi.svg", name: "pi", href: "https://github.com/badlogic/pi-mono" },
+    { src: "/nyte/cores/opencode.svg", name: "opencode", href: "https://github.com/sst/opencode" },
+    {
+      src: "/nyte/cores/claude.svg",
+      name: "Claude Agent SDK",
+      href: "https://github.com/anthropics/claude-agent-sdk-typescript",
+    },
+    { src: "/nyte/cores/codex.svg", name: "Codex SDK", href: "https://github.com/openai/codex" },
+  ]}
+/>
+
+The start was tough. I prompted Claude to get a core that mixed the providers together, then I rewrote the whole SDK, and learned a lot:
+
+<Mockup id="nyte-session" />
+
+At first I built the app and put everything into making the UI work. The more of it worked, the more glue sat between the parts. I made plugins a first-class citizen on purpose. Naive me thought I could make the plugin system that good. It turned into a rabbit hole: patching here and there, gluing the SDK together, and adding new fields only because one plugin needed them, instead of thinking from first principles.
+
+So I spent two days with Claude knocking out the shape of an SDK, and the first few code snippets we should work towards. Talking to an agent came down to this:
+
+```ts
+import { sdk } from "@nyte-ai/sdk";
+
+const connection = await sdk.connect({
+  url: "https://studio.local:7420",
+  credentials: { kind: "token", token: process.env.NYTE_TOKEN ?? "" },
+});
+const session = await connection.sessions.create({ name: "triage" });
+const receipt = await session.send("Summarise the open issues.");
+```
+
+The shape ended up at 5,500 lines, and the core, the host and every client were rewritten against it.
+
+Then we worked on the host, a process on my machine that keeps the agents running after the desktop app is closed, just like herdr. I learned this from [Rex](https://superlogical.com), by Superlogical.
+
+<Screenshot
+  src="/nyte/rex.webp"
+  alt="Rex, a terminal by Superlogical."
+  width={2114}
+  height={1278}
+  caption="Rex, by Superlogical."
+/>
+
+I started working on this project a couple of months back. I'd just been to Uji, Japan, so the project was named Uji. It was good: a stable TUI with a core glued over it. I wasn't satisfied.
+
+Finding the word Nyte took less than you'd think. I happened to have the domain lying around, so I reused it. Good Nyte is a good slogan.
+
+Nyte went through a bunch of logo iterations, and I'll skip most of the process. It really was one random day on my canvas: I saw one of the icons Claude had made, copy-pasted it to another canvas and played around with it, piecing four moons against each other. Two small ones on the left, two larger ones on the right, all facing the centre. Then I asked Claude to go deeper and calculate it based on circles and radii.
+
+<Marks
+  items={[
+    {
+      src: "/nyte/marks/uji.svg",
+      name: "Uji",
+      date: "2 Sep",
+      href: "https://github.com/interfaces-lab/nyte/commit/13afbc9",
+      alt: "A cream U, its right stroke broken by a small gap, on a near-black rounded square.",
+    },
+    {
+      src: "/nyte/marks/cloud.svg",
+      name: "Cloud",
+      date: "4 Sep",
+      href: "https://github.com/interfaces-lab/nyte/commit/b0e9949",
+      alt: "A cream cloud filling the lower half of a rounded square under a bright blue sky.",
+    },
+    {
+      src: "/nyte/marks/four-crescents.svg",
+      name: "Four crescents",
+      date: "24 Nov",
+      href: "https://github.com/interfaces-lab/nyte/commit/f9a87bb",
+      alt: "Four pale blue crescent moons facing the centre, on a dark navy rounded square.",
+    },
+  ]}
+/>

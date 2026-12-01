@@ -1,0 +1,12 @@
+@theme {
+  --text-*: initial;
+}
+
+@theme inline {
+  --text-caption: 0.8125rem;
+  --text-caption--line-height: calc(20 / 13);
+  --text-body: 1.0625rem;
+  --text-body--line-height: calc(28 / 17);
+  --text-heading: 1.375rem;
+  --text-heading--letter-spacing: -0.015em;
+}

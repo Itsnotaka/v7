@@ -1,0 +1,50 @@
+---
+title: Comp AI
+kicker: Work - Comp AI
+lede: "Compliance, from the trust portal to the policy editor."
+link: https://github.com/trycompai/comp
+linkLabel: "Source on GitHub: trycompai/comp"
+---
+
+Comp AI is an open-source compliance platform, an alternative to Vanta and Drata. It gets a company ready for audits like SOC 2 and ISO 27001: the policies, the evidence, the vendor list, and a public trust portal that shows customers where it stands. I joined as a founding engineer in November 2025, and I designed and built all three pieces below.
+
+The trust portal is where a customer's security team comes for the SOC 2 report and the policies behind it. It was a complicated job because of the security and permissions involved. One person can see the status of their request and send a new one, while another needs higher-level admin controls over who gets in. The hardest part was generating PDFs on the fly: our cloud provider back then had no route or feature for it.
+
+<Mockup id="trust-access" />
+
+Approving a request doesn't open the door. It creates an NDA with a seven-day signing link in the same transaction, and access starts only once the NDA is signed.
+
+```ts
+const signToken = this.generateToken(32);
+const signTokenExpiresAt = new Date();
+signTokenExpiresAt.setDate(signTokenExpiresAt.getDate() + 7);
+
+const result = await db.$transaction(async (tx) => {
+  const ndaAgreement = await tx.trustNDAAgreement.create({
+    data: {
+      organizationId,
+      accessRequestId: requestId,
+      signToken,
+      signTokenExpiresAt,
+      status: 'pending',
+    },
+  });
+
+  const updatedRequest = await tx.trustAccessRequest.update({
+    where: { id: requestId },
+    data: {
+      status: 'approved',
+      reviewerMemberId: member.id,
+      reviewedAt: new Date(),
+      requestedDurationDays: durationDays,
+    },
+  });
+```
+
+Onboarding asks a new company three questions: which frameworks, how many people, and where the apps are hosted. From the answers, Comp maps the controls, drafts the policies, adds the hosts as vendors and prepares the trust portal.
+
+<Mockup id="onboarding" />
+
+I'd worked with editors back in my [PartyKit](/work/partykit) days, so I reached for Tiptap right away, and working alongside Claude made the editor itself easy. The hard part was figuring out the right flow. Policies need versions and revisions, changes you can see as a diff across versions, and a way to approve and save on both the client and the server.
+
+<Mockup id="ai-policy-editor" />
