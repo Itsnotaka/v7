@@ -1,71 +1,53 @@
+import { IconArrowLeft } from "@central-icons-react/round-outlined-radius-2-stroke-1.5/IconArrowLeft";
 import Link from "next/link";
 
-import type { Href } from "~/features/sheet/chapters";
+import type { Chapter } from "~/lib/chapters";
 
-import { cn } from "~/lib/cn";
+import { NextUp } from "~/components/ui/next-up";
 
-type Neighbour = { number: string; title: string; href: Href };
+const toIndex = ["nav-back", "sheet"];
 
-/**
- * The foot of a post: the previous and next posts by number either side, and the way back to
- * the chapter between them. It replaces "Back home · All writing"; the sheet is a tap away on
- * the MCFU block and the contents.
- */
-export function PostEnd(props: {
-  chapter: string;
-  previous: Neighbour | undefined;
-  next: Neighbour | undefined;
-}) {
+const quietLink =
+  "-mx-2 flex items-center gap-1.5 rounded-md px-2 py-1 text-ui text-type-muted focus-ring-1 outline-stage transition-colors hover:text-type";
+
+export function PostEnd(props: { previous: Chapter | undefined; next: Chapter | undefined }) {
   return (
     <nav
       aria-label="More writing"
-      className="mx-auto mt-18 grid w-full max-w-195 grid-cols-2 gap-x-6 gap-y-6 border-t border-journey-text/10 pt-6 font-journey-sans text-journey-text min-[840px]:grid-cols-3"
+      className="mx-auto mt-18 flex w-full max-w-column flex-col gap-4"
     >
-      {props.previous ? (
-        <End
-          caption="Previous"
-          entry={props.previous}
-          transitionTypes={["nav-across", "to-prev"]}
-          className="col-start-1 row-start-1 items-start text-left"
-        />
-      ) : null}
-      <End
-        caption="Chapter"
-        entry={{ number: props.chapter, title: "All writing", href: "/writing" }}
-        transitionTypes={["nav-back", "sheet"]}
-        className="col-span-2 row-start-2 items-center text-center min-[840px]:col-span-1 min-[840px]:col-start-2 min-[840px]:row-start-1"
-      />
       {props.next ? (
-        <End
+        <NextUp
           caption="Next"
-          entry={props.next}
+          title={props.next.title}
+          href={props.next.href}
           transitionTypes={["nav-across", "to-next"]}
-          className="col-start-2 row-start-1 items-end text-right min-[840px]:col-start-3"
         />
-      ) : null}
-    </nav>
-  );
-}
-
-function End(props: {
-  caption: string;
-  entry: Neighbour;
-  transitionTypes: string[];
-  className: string;
-}) {
-  return (
-    <Link
-      href={props.entry.href}
-      transitionTypes={props.transitionTypes}
-      className={cn(
-        "group flex min-w-0 flex-col gap-1 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-journey-blue",
-        props.className,
+      ) : (
+        <NextUp caption="Writing" title="All writing" href="/writing" transitionTypes={toIndex} />
       )}
-    >
-      <span className="text-[13px]/5 text-journey-muted">{props.caption}</span>
-      <span className="max-w-full truncate text-base/6 group-hover:text-journey-blue">
-        <span className="font-medium tabular-nums">{props.entry.number}</span> {props.entry.title}
-      </span>
-    </Link>
+
+      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
+        {props.previous ? (
+          <Link
+            href={props.previous.href}
+            prefetch
+            transitionTypes={["nav-across", "to-prev"]}
+            className={quietLink}
+          >
+            <IconArrowLeft aria-hidden="true" className="size-4" />
+            <span className="sr-only">Previous: </span>
+            {props.previous.title}
+          </Link>
+        ) : (
+          <span />
+        )}
+        {props.next ? (
+          <Link href="/writing" prefetch transitionTypes={toIndex} className={quietLink}>
+            All writing
+          </Link>
+        ) : null}
+      </div>
+    </nav>
   );
 }

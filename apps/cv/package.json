@@ -9,7 +9,6 @@
     "typecheck": "next typegen && tsrs"
   },
   "dependencies": {
-    "@workspace/data": "workspace:*",
     "next": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:"

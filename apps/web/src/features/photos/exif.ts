@@ -3,7 +3,6 @@ import { cacheLife, cacheTag } from "next/cache";
 
 import { env } from "~/env";
 
-/** What a photograph's file says about how it was taken, as far as the caption needs. */
 export type Exif = {
   make?: string;
   model?: string;
@@ -29,11 +28,6 @@ const tags = {
 
 const sizes: Partial<Record<number, number>> = { 1: 1, 2: 1, 3: 2, 4: 4, 5: 8, 7: 1, 9: 4, 10: 8 };
 
-/**
- * Reads the EXIF block at the head of a photograph's original on Cloudinary, which keeps the
- * file as uploaded. Only the first 64 KB are fetched, the most an EXIF segment can hold. Returns
- * nothing when the file has no EXIF or can't be read.
- */
 export async function readExif(publicId: string) {
   "use cache";
   cacheLife("max");
@@ -52,7 +46,6 @@ export async function readExif(publicId: string) {
   }
 }
 
-/** Where a photograph's files live on Cloudinary: the original at `/{path}`, sizes after a transformation. */
 export function cloudinaryOrigin() {
   return `https://res.cloudinary.com/${env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME}/image/upload`;
 }

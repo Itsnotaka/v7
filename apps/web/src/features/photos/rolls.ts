@@ -1,16 +1,9 @@
 import "server-only";
-import { slugify } from "~/lib/content";
-import { getPhotos, type Photo } from "~/lib/photos";
-
+import { getPhotos, type Photo } from "./cloudinary";
 import { readExif, type Exif } from "./exif";
 
-/**
- * A photograph as it lies on the sheet: its frame number, its path on Cloudinary for the image
- * loader, its size, and a caption read from the file.
- */
 export type Print = {
   id: string;
-  number: string;
   alt: string;
   path: string;
   width: number;
@@ -20,8 +13,7 @@ export type Print = {
   exposure: string;
 };
 
-/** A year of photographs, one part of the Photographs chapter. */
-export type Roll = { id: string; number: string; title: string; summary: string; prints: Print[] };
+export type Roll = { id: string; title: string; summary: string; prints: Print[] };
 
 const calendar = new Intl.DateTimeFormat("en-US", {
   day: "numeric",
@@ -32,13 +24,7 @@ const calendar = new Intl.DateTimeFormat("en-US", {
 
 const scan = "Film, lab scan";
 
-/**
- * Every photograph, newest first by when its file says it was taken, numbered from 01 and
- * grouped into one part per year. `chapter` is the chapter's number, so `"05"` numbers the parts
- * 5.1, 5.2. Captions come from each original's EXIF, since the folder's search results carry
- * none.
- */
-export async function getRolls(chapter: string) {
+export async function getRolls() {
   const photos = await getPhotos();
   const read = await Promise.all(
     photos.map(async (photo) => {
@@ -47,23 +33,19 @@ export async function getRolls(chapter: string) {
     }),
   );
   const sorted = read.toSorted((a, b) => b.taken.localeCompare(a.taken));
-  const width = Math.max(2, String(sorted.length).length);
-  const entries = sorted.map((entry, index) => ({
+  const entries = sorted.map((entry) => ({
     year: entry.taken.slice(0, 4),
-    print: toPrint(entry.photo, entry.exif, entry.taken, String(index + 1).padStart(width, "0")),
+    print: toPrint(entry.photo, entry.exif, entry.taken),
   }));
   const years = [...new Set(entries.map((entry) => entry.year))];
 
-  const rolls = years.map((year, index) => {
+  const rolls = years.map((year) => {
     const prints = entries.filter((entry) => entry.year === year).map((entry) => entry.print);
-    const first = prints[0]?.number ?? "";
-    const last = prints.at(-1)?.number ?? "";
 
     return {
-      id: slugify(year),
-      number: `${Number(chapter)}.${index + 1}`,
+      id: year,
       title: year,
-      summary: [first === last ? first : `${first}–${last}`, cameras(prints)]
+      summary: [prints.length === 1 ? "1 frame" : `${prints.length} frames`, cameras(prints)]
         .filter(Boolean)
         .join(" · "),
       prints,
@@ -78,29 +60,14 @@ export async function getRolls(chapter: string) {
   return { rolls, count: sorted.length, span };
 }
 
-/**
- * The parts of the Photographs chapter for the contents, one per year, newest first: for
- * `chapters.ts`, numbered 5.1, 5.2 and linking to each year.
- */
-export async function getPhotoSections(chapter: string) {
-  const { rolls } = await getRolls(chapter);
-
-  return rolls.map((roll) => ({
-    number: roll.number,
-    title: roll.title,
-    href: `/photos#${roll.id}` satisfies `/photos#${string}`,
-  }));
-}
-
-function toPrint(photo: Photo, exif: Exif, taken: string, number: string) {
+function toPrint(photo: Photo, exif: Exif, taken: string) {
   const camera = cameraName(exif);
   const builtIn = Boolean(exif.lens && exif.model && exif.lens.startsWith(exif.model));
   const date = taken ? dated(taken, true) : "";
 
   return {
     id: photo.id,
-    number,
-    alt: photo.title ?? (date ? `Frame ${number}, ${date}` : `Frame ${number}`),
+    alt: photo.title ?? (date ? `Photograph, ${date}` : "Photograph"),
     path: photo.publicId.split("/").map(encodeURIComponent).join("/"),
     width: photo.width,
     height: photo.height,

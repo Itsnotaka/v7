@@ -12,7 +12,7 @@
   },
   "devDependencies": {
     "@types/node": "catalog:",
-    "oxlint": "^1.94.0",
+    "oxlint": "^1.96.0",
     "tsrs": "catalog:"
   }
 }

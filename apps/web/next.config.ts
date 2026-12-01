@@ -11,11 +11,8 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       { source: "/journey", destination: "/", permanent: true },
-      {
-        source: "/experiences/flow",
-        destination: "/experiences/interface-projects",
-        permanent: true,
-      },
+      { source: "/experiences/flow", destination: "/work/interface-projects", permanent: true },
+      { source: "/experiences/:slug", destination: "/work/:slug", permanent: true },
     ];
   },
   images: {
@@ -25,11 +22,6 @@ const nextConfig: NextConfig = {
         protocol: "https",
         hostname: "om32oh4l85.ufs.sh",
         pathname: "/f/**",
-      },
-      {
-        protocol: "https",
-        hostname: "i.scdn.co",
-        pathname: "/image/**",
       },
     ],
   },

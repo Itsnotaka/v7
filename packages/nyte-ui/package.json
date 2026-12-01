@@ -183,8 +183,8 @@
     "@nivo/line": "^0.99.0",
     "@shadcn/react": "^0.3.1",
     "@stylexjs/stylex": "^0.19.2",
-    "central-icons": "npm:@central-icons-react/round-outlined-radius-2-stroke-1.5@^1.2.51",
-    "central-icons-filled": "npm:@central-icons-react/round-filled-radius-2-stroke-1.5@^1.2.51",
+    "central-icons": "npm:@central-icons-react/round-outlined-radius-2-stroke-1.5@1.2.55",
+    "central-icons-filled": "npm:@central-icons-react/round-filled-radius-2-stroke-1.5@1.2.55",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
     "motion": "^14.14.0"

@@ -1,55 +1,58 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "extends": ["./node_modules/@interfere/landmines/configs/recommended.json"],
-  "ignorePatterns": ["node_modules", "dist", "next-env.d.ts", ".turbo", "packages/nyte-ui"],
+  "extends": [
+    "./node_modules/@interfere/landmines/configs/recommended.json",
+    "./node_modules/outtrue/configs/recommended.json"
+  ],
+  "ignorePatterns": [
+    "node_modules",
+    "dist",
+    "next-env.d.ts",
+    ".turbo",
+    ".next",
+    "packages/nyte-ui"
+  ],
   "plugins": ["react", "nextjs", "import", "oxc", "react-perf", "typescript"],
   "jsPlugins": ["@shadcn/lint", "./packages/lint/src/index.ts"],
   "settings": {
     "next": {
       "rootDir": ["apps/web", "apps/cv"]
     },
+    "design-system": {
+      "alias": {
+        "~/": "src/"
+      },
+      "primitives": "src/components/ui"
+    },
     "shadcn": {
-      "ui": "@nyte-ai/ui",
       "componentImports": ["^~/components/ui(/|$)"],
-      "note": "How-to: rules/tailwind.md.",
-      "themeImports": ["^@nyte-ai/ui/"]
+      "themeImports": ["^@nyte-ai/ui/"],
+      "note": "Tokens live in apps/web/src/styles/theme.css; primitives in apps/web/src/components/ui. See rules/tailwind.md."
     }
   },
   "env": {
     "builtin": true
   },
   "rules": {
-    "shadcn/no-raw-colors": [
-      "warn",
-      {
-        "message": "Use a theme token for \"{{className}}\". Add --color-* in apps/web/src/styles/theme.css. Do not add tokens to globals.css. {{suggestions}}"
-      }
-    ],
+    "react-hooks/exhaustive-deps": "error",
+    "shadcn/no-raw-colors": "error",
+    "shadcn/no-arbitrary-values": "warn",
+    "shadcn/no-unknown-classes": "error",
+    "shadcn/require-static-classes": "error",
     "shadcn/no-restyle": [
-      "warn",
+      "error",
       {
         "allow": ["layout"],
-        "contracts": [
-          {
-            "pattern": "Title$",
-            "allow": ["layout", "typography"],
-            "message": {
-              "typography": "{{component}} may set type. Do not recolor it. Use a token or a variant in {{file}}.",
-              "default": "Pass layout or typography only. New look: variant in {{file}} ({{variants|none defined}})."
-            }
-          }
-        ],
         "message": {
-          "spacing": "Do not pad {{component}}. Use a size ({{sizes|none defined}}) or margin here / gap on the parent. New size: {{file}}.",
+          "spacing": "Do not pad {{component}}. Use a size ({{sizes|none defined}}), or margin here / gap on the parent.",
           "color": "Do not recolor {{component}}. Use a variant ({{variants|none defined}}) or a theme token.",
-          "default": "{{component}} owns appearance. Pass layout only (mt-4, w-full), or add a variant in {{file}}."
+          "default": "{{component}} owns its look. Pass layout only (mt-4, w-full), or add a variant in {{file}}."
         }
       }
     ],
-    "shadcn/require-static-classes": "warn",
     "v7/no-uppercase": "error",
     "no-unused-vars": [
-      "warn",
+      "error",
       {
         "ignoreRestSiblings": true
       }
@@ -65,63 +68,47 @@
     {
       "files": ["apps/web/src/components/ui/**"],
       "rules": {
-        "shadcn/no-restyle": "off",
-        "shadcn/require-static-classes": "off"
+        "shadcn/no-restyle": "off"
       }
     },
     {
-      "files": [
-        "apps/web/src/features/experiences/mockups.tsx",
-        "apps/web/src/features/experiences/mockups/**"
-      ],
+      "files": ["apps/web/src/**"],
       "rules": {
-        "shadcn/no-raw-colors": "off"
+        "v7/type-scale": [
+          "error",
+          {
+            "theme": "apps/web/src/styles/theme.css"
+          }
+        ]
       }
     },
     {
-      "files": ["apps/web/src/app/journey-2/**", "apps/web/src/features/chapters/**"],
+      "files": ["apps/web/src/features/work/mockups/**"],
       "rules": {
-        "shadcn/no-restyle": [
-          "error",
-          {
-            "allow": ["layout"],
-            "contracts": [
-              {
-                "pattern": "Title$",
-                "allow": ["layout", "typography"],
-                "message": {
-                  "typography": "{{component}} may set type. Do not recolor it. Use a token or a variant in {{file}}.",
-                  "default": "Pass layout or typography only. New look: variant in {{file}} ({{variants|none defined}})."
-                }
-              }
-            ],
-            "message": {
-              "spacing": "Do not pad {{component}}. Use a size ({{sizes|none defined}}) or margin here / gap on the parent. New size: {{file}}.",
-              "color": "Do not recolor {{component}}. Use a variant ({{variants|none defined}}) or a theme token.",
-              "default": "{{component}} owns appearance. Pass layout only (mt-4, w-full), or add a variant in {{file}}."
-            }
-          }
-        ],
-        "shadcn/no-raw-colors": [
-          "error",
-          {
-            "message": "Use a theme token for \"{{className}}\". Add --color-* in apps/web/src/styles/theme.css. Do not add tokens to globals.css. {{suggestions}}"
-          }
-        ],
-        "shadcn/no-unknown-classes": "error",
-        "shadcn/require-static-classes": "error"
+        "shadcn/no-raw-colors": "off",
+        "shadcn/no-arbitrary-values": "off",
+        "design-system/no-raw-values": "off",
+        "design-system/known-tokens": "off",
+        "design-system/no-rebuilt-primitives": "off",
+        "v7/type-scale": "off"
       }
     },
     {
-      "files": ["apps/web/src/components/ui/**"],
+      "files": ["apps/cv/**"],
       "rules": {
-        "shadcn/no-raw-colors": [
-          "error",
-          {
-            "message": "Use a theme token for \"{{className}}\". Add --color-* in apps/web/src/styles/theme.css. Do not add tokens to globals.css. {{suggestions}}"
-          }
-        ],
-        "shadcn/no-unknown-classes": "error"
+        "design-system/one-way-imports": "off"
+      }
+    },
+    {
+      "files": ["apps/web/src/app/opengraph-image.tsx"],
+      "rules": {
+        "v7/type-scale": "off"
+      }
+    },
+    {
+      "files": ["packages/lint/src/**/*.test.ts"],
+      "rules": {
+        "landmines/no-imported-mutation": "off"
       }
     }
   ]

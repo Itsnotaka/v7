@@ -1,55 +1,74 @@
-import type { ComponentProps } from "react";
+import type { ReactNode } from "react";
 
-import Link, { type LinkProps } from "next/link";
+import Link from "next/link";
 
+import type { Href } from "~/lib/chapters";
+
+import { maskOf, viewSize, type Artwork } from "~/content/logo-artwork";
 import { cn } from "~/lib/cn";
 
-const variants = {
-  light: "bg-chapter-ink text-chapter-stage hover:bg-chapter-ink-muted",
-  glass: "bg-chapter-glass text-chapter-ink backdrop-blur-md hover:bg-chapter-glass-strong",
-  ink: "bg-chapter-type text-chapter-paper hover:bg-chapter-type-muted",
-} as const;
+const faces = {
+  glass:
+    "group-hover/pill:bg-stage group-hover/pill:text-paper group-focus-visible/pill:bg-stage group-focus-visible/pill:text-paper",
+  flat: "group-hover/pill:bg-stage/14",
+};
 
-const sizes = {
-  md: "h-10 gap-2 px-4 text-base",
-  lg: "h-12 gap-2.5 pr-3 pl-5 text-lg font-medium",
-} as const;
+const layer = "absolute inset-0 mask-(--mark) mask-luminance mask-size-[100%_100%] mask-no-repeat";
 
-type Look = { variant?: keyof typeof variants; size?: keyof typeof sizes };
+export function Pill(props: {
+  variant: keyof typeof faces;
+  mark: Artwork | undefined;
+  href?: Href;
+  transitionTypes?: string[];
+  children: ReactNode;
+}) {
+  const body = (
+    <span
+      className={cn(
+        "inline-flex items-center gap-1.25 rounded-full bg-stage/8 font-medium whitespace-nowrap text-stage transition-colors",
+        props.mark ? "pr-2 pl-1.25" : "px-2.5",
+        faces[props.variant],
+      )}
+    >
+      {props.mark ? <Mark mark={props.mark} variant={props.variant} /> : null}
+      <span className="self-baseline">{props.children}</span>
+    </span>
+  );
 
-function pill(look: Look, className: string | undefined) {
-  return cn(
-    "inline-flex w-fit shrink-0 items-center rounded-full whitespace-nowrap transition-[background-color,scale] duration-150 ease-out outline-none select-none focus-visible:ring-2 focus-visible:ring-chapter-glow focus-visible:ring-offset-2 focus-visible:ring-offset-chapter-stage active:scale-[0.97]",
-    variants[look.variant ?? "light"],
-    sizes[look.size ?? "md"],
-    className,
+  if (!props.href) return body;
+
+  return (
+    <Link
+      href={props.href}
+      prefetch
+      transitionTypes={props.transitionTypes}
+      className="group/pill inline-flex shrink-0 rounded-full focus-ring-2 outline-stage"
+    >
+      {body}
+    </Link>
   );
 }
 
-/** The call to action, as a link: "Open chapter", with room for a key hint after the label. */
-export function PillLink<RouteType>({
-  variant,
-  size,
-  className,
-  ...props
-}: Omit<ComponentProps<"a">, "href"> & LinkProps<RouteType> & Look) {
-  return <Link data-slot="pill" className={pill({ variant, size }, className)} {...props} />;
-}
-
-/** The same pill for an action that stays on the page. */
-export function PillButton({
-  variant,
-  size,
-  className,
-  type = "button",
-  ...props
-}: ComponentProps<"button"> & Look) {
+function Mark(props: { mark: Artwork; variant: keyof typeof faces }) {
   return (
-    <button
-      data-slot="pill"
-      type={type}
-      className={pill({ variant, size }, className)}
-      {...props}
-    />
+    <span
+      aria-hidden="true"
+      className="relative h-[0.9em] shrink-0"
+      style={{ aspectRatio: viewSize(props.mark).aspect, "--mark": maskOf(props.mark) }}
+    >
+      {props.variant === "glass" ? (
+        <>
+          <span className={cn(layer, "bg-(image:--gradient-graphite)")} />
+          <span
+            className={cn(
+              layer,
+              "bg-paper opacity-0 transition-opacity group-hover/pill:opacity-100 group-focus-visible/pill:opacity-100",
+            )}
+          />
+        </>
+      ) : (
+        <span className={cn(layer, "bg-type")} />
+      )}
+    </span>
   );
 }

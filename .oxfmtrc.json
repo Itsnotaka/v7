@@ -15,5 +15,16 @@
       ["value-parent", "value-sibling", "value-index"],
       "unknown"
     ]
-  }
+  },
+  "overrides": [
+    {
+      "files": ["apps/cv/**"],
+      "options": {
+        "sortTailwindcss": {
+          "stylesheet": "./apps/cv/app/globals.css",
+          "functions": ["cn", "cva"]
+        }
+      }
+    }
+  ]
 }

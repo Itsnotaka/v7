@@ -6,21 +6,22 @@
   "scripts": {
     "build": "turbo run build",
     "dev": "turbo run dev",
-    "fmt": "oxfmt",
-    "fmt:classes": "pnpm dlx @tailwindcss/cli canonicalize --css apps/web/src/styles/theme.css",
-    "lint": "oxlint --fix",
     "typecheck": "turbo run typecheck",
-    "vendor:nyte-ui": "node scripts/vendor-nyte-ui.mjs",
-    "nyte:shots": "node scripts/nyte-shots/capture.mjs"
+    "test": "turbo run test",
+    "lint": "oxlint",
+    "fmt": "oxfmt",
+    "fmt:check": "oxfmt --check",
+    "fmt:classes": "pnpm dlx @tailwindcss/cli canonicalize --css apps/web/src/styles/theme.css",
+    "vendor:nyte-ui": "node scripts/vendor-nyte-ui.mjs"
   },
   "devDependencies": {
-    "@interfere/landmines": "^0.1.1",
+    "@interfere/landmines": "^0.4.0",
     "@shadcn/lint": "^0.2.5",
-    "oxfmt": "^0.79.0",
-    "oxlint": "^1.94.0",
-    "oxlint-tsgolint": "^7.0.2007",
-    "turbo": "^2.11.12",
+    "outtrue": "^0.5.0",
+    "oxfmt": "^0.81.0",
+    "oxlint": "^1.96.0",
+    "turbo": "^2.11.13",
     "typescript": "catalog:"
   },
-  "packageManager": "pnpm@12.21.0"
+  "packageManager": "pnpm@12.25.1"
 }

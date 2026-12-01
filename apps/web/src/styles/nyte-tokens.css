@@ -1,353 +1,84 @@
-/* The default (light, neutral) nyte-ui tokens: the :root blocks of @nyte-ai/ui/ui.css, without its component rules. Routes that render nyte-ui components import the full ui.css. */
 @layer nyte-ui {
-  :root, .nyte1jqvxpf {
-  --nyte-btn-height-2xs: 16px;
-  --nyte-btn-padding-inline-2xs: 4px;
-  --nyte-btn-pill-padding-inline-2xs: 6px;
-  --nyte-btn-radius-2xs: 4px;
-  --nyte-btn-gap-2xs: 4px;
-  --nyte-btn-height-xs: 20px;
-  --nyte-btn-padding-inline-xs: 6px;
-  --nyte-btn-pill-padding-inline-xs: 6px;
-  --nyte-btn-radius-xs: 4px;
-  --nyte-btn-gap-xs: 4px;
-  --nyte-btn-height-sm: 24px;
-  --nyte-btn-padding-inline-sm: 8px;
-  --nyte-btn-pill-padding-inline-sm: 10px;
-  --nyte-btn-radius-sm: 6px;
-  --nyte-btn-gap-sm: 6px;
-  --nyte-btn-height-md: 28px;
-  --nyte-btn-padding-inline-md: 8px;
-  --nyte-btn-pill-padding-inline-md: 10px;
-  --nyte-btn-radius-md: 8px;
-  --nyte-btn-gap-md: 6px;
-  --nyte-btn-height-lg: 32px;
-  --nyte-btn-padding-inline-lg: 10px;
-  --nyte-btn-pill-padding-inline-lg: 12px;
-  --nyte-btn-radius-lg: 8px;
-  --nyte-btn-gap-lg: 8px;
-  --nyte-btn-height-xl: 36px;
-  --nyte-btn-padding-inline-xl: 12px;
-  --nyte-btn-pill-padding-inline-xl: 12px;
-  --nyte-btn-radius-xl: 10px;
-  --nyte-btn-gap-xl: 8px;
-  --nyte-icon-btn-padding-inline: 4px;
-  --nyte-input-height-md: 28px;
-  --nyte-input-inset-md: 4px;
-  --nyte-input-padding-end-md: calc(4px + 2px);
-  --nyte-input-textarea-min-height-md: 48px;
-  --nyte-input-textarea-padding-block-md: 4px;
-  --nyte-input-radius-md: 8px;
-  --nyte-input-height-lg: 32px;
-  --nyte-input-inset-lg: 6px;
-  --nyte-input-padding-end-lg: calc(6px + 2px);
-  --nyte-input-textarea-min-height-lg: 52px;
-  --nyte-input-textarea-padding-block-lg: 6px;
-  --nyte-input-radius-lg: 8px;
-  --nyte-input-height-xl: 36px;
-  --nyte-input-inset-xl: 8px;
-  --nyte-input-padding-end-xl: calc(8px + 2px);
-  --nyte-input-textarea-min-height-xl: 56px;
-  --nyte-input-textarea-padding-block-xl: 8px;
-  --nyte-input-radius-xl: 10px;
-  --nyte-switch-width-md: 30px;
-  --nyte-switch-height-md: 18px;
-  --nyte-switch-padding-md: 2px;
-  --nyte-switch-knob-md: 14px;
-  --nyte-checkbox-size-md: 16px;
-  --nyte-checkbox-size-lg: 20px;
-  --nyte-checkbox-radius: 4px;
-  --nyte-row-height-md: 28px;
-  --nyte-row-height-lg: 32px;
-  --nyte-row-padding-inline-md: 4px;
-  --nyte-row-padding-inline-lg: 6px;
-  --nyte-row-gap: 6px;
-  --nyte-row-radius: 8px;
-  --nyte-target-min: 24px;
-  --nyte-target-gap: 2px;
-  --nyte-glyph-sm: 14px;
-  --nyte-glyph-md: 16px;
-  --nyte-glyph-lg: 20px;
-  --nyte-glyph-box: 15px;
-  --nyte-avatar-xs: 20px;
-  --nyte-avatar-sm: 24px;
-  --nyte-avatar-md: 28px;
-  --nyte-avatar-lg: 36px;
-  --nyte-slider-thumb: 14px;
-  --nyte-menu-item-height: 28px;
-  --nyte-menu-meta-min-width: 32px;
-  --nyte-menu-padding: 6px;
-  --nyte-menu-radius: 14px;
-  --nyte-menu-item-radius: 8px;
-  --nyte-menu-item-gap: 6px;
-  --nyte-menu-item-padding-inline: 4px;
-  --nyte-menu-item-padding-block: calc((28px - var(--nyte-line-height-base)) / 2);
-  --nyte-menu-width: 200px;
-  --nyte-model-menu-width: 230px;
-  --nyte-parameter-menu-width: 220px;
-  --nyte-menu-max-height: min(320px, calc(100vh - 32px));
-  --nyte-dialog-width: 400px;
-  --nyte-dialog-padding: 24px;
-  --nyte-dialog-gap: 16px;
-  --nyte-dialog-radius: 16px;
-  --nyte-toast-min-height: 48px;
-  --nyte-toast-padding-block: calc((var(--nyte-toast-min-height) - var(--nyte-line-height-base)) / 2);
-  --nyte-toast-inset: calc((var(--nyte-toast-min-height) - var(--nyte-target-min)) / 2);
-  --nyte-toast-overhang: calc((var(--nyte-line-height-base) - var(--nyte-target-min)) / 2);
-  --nyte-clipboard-preview-max-width: 360px;
-  --nyte-clipboard-preview-max-height: 240px;
-  --nyte-shape-indicator: 4px;
-  --nyte-shape-control: 8px;
-  --nyte-shape-card: 12px;
-  --nyte-shape-surface: 16px;
-  --nyte-shape-pill: 9999px;
-}
-  :root, .nyte16irudh {
-  --nyte-content-primary: light-dark(var(--nyte-theme-130), var(--nyte-theme-30));
-  --nyte-content-secondary: light-dark(var(--nyte-theme-100), var(--nyte-theme-70));
-  --nyte-content-tertiary: light-dark(var(--nyte-theme-70), var(--nyte-theme-100));
-  --nyte-content-disabled: light-dark(var(--nyte-theme-40), var(--nyte-theme-120));
-  --nyte-content-chrome: light-dark(var(--nyte-theme-100), var(--nyte-theme-60));
-  --nyte-content-interactive-primary: light-dark(var(--nyte-theme-120), var(--nyte-theme-20));
-  --nyte-content-interactive-secondary: light-dark(var(--nyte-theme-100), var(--nyte-theme-50));
-  --nyte-content-interactive-tertiary: light-dark(var(--nyte-theme-80), var(--nyte-theme-90));
-  --nyte-content-on-interactive-strong: var(--nyte-theme-0);
-  --nyte-content-on-control: var(--nyte-neutral-0);
-  --nyte-border-primary: light-dark(var(--nyte-theme-30), var(--nyte-theme-120));
-  --nyte-border-secondary: light-dark(var(--nyte-theme-20), var(--nyte-theme-135));
-  --nyte-border-strong: light-dark(var(--nyte-theme-40), var(--nyte-theme-100));
-  --nyte-border-control: light-dark(var(--nyte-neutral-80), var(--nyte-neutral-80));
-  --nyte-border-interactive-primary: var(--nyte-theme-80);
-  --nyte-border-primary-translucent: light-dark(var(--nyte-theme-translucent-30), var(--nyte-theme-translucent-120));
-  --nyte-border-secondary-translucent: light-dark(var(--nyte-theme-translucent-20), var(--nyte-theme-translucent-135));
-  --nyte-border-strong-translucent: light-dark(var(--nyte-theme-translucent-40), var(--nyte-theme-translucent-100));
-  --nyte-border-control-translucent: light-dark(var(--nyte-neutral-translucent-80), var(--nyte-neutral-translucent-80));
-  --nyte-bg-base: light-dark(var(--nyte-theme-0), var(--nyte-theme-145));
-  --nyte-bg-chrome: light-dark(var(--nyte-theme-5), var(--nyte-theme-150));
-  --nyte-bg-muted: light-dark(var(--nyte-theme-10), var(--nyte-theme-140));
-  --nyte-bg-elevated: light-dark(var(--nyte-theme-0), var(--nyte-theme-140));
-  --nyte-bg-muted-translucent: light-dark(var(--nyte-theme-translucent-10), var(--nyte-theme-translucent-140));
-  --nyte-bg-scrim: light-dark(#00000026, #000000bf);
-  --nyte-bg-scrim-translucent: light-dark(var(--nyte-theme-translucent-40), var(--nyte-theme-translucent-100));
-  --nyte-bg-interactive-primary: light-dark(var(--nyte-theme-30), var(--nyte-theme-120));
-  --nyte-bg-interactive-primary-pressed: light-dark(oklch(from var(--nyte-bg-interactive-primary) calc(l * .88) c h), oklch(from var(--nyte-bg-interactive-primary) calc(l * 1.12) c h));
-  --nyte-bg-interactive-secondary: light-dark(var(--nyte-theme-15), var(--nyte-theme-135));
-  --nyte-bg-interactive-secondary-hover: light-dark(oklch(from var(--nyte-bg-interactive-secondary) calc(l * .95) c h), oklch(from var(--nyte-bg-interactive-secondary) calc(l * 1.05) c h));
-  --nyte-bg-interactive-secondary-pressed: light-dark(oklch(from var(--nyte-bg-interactive-secondary) calc(l * .88) c h), oklch(from var(--nyte-bg-interactive-secondary) calc(l * 1.12) c h));
-  --nyte-bg-interactive-strong: light-dark(var(--nyte-theme-130), var(--nyte-theme-100));
-  --nyte-bg-interactive-primary-translucent: light-dark(var(--nyte-theme-translucent-30), var(--nyte-theme-translucent-120));
-  --nyte-bg-interactive-secondary-translucent: light-dark(var(--nyte-theme-translucent-15), var(--nyte-theme-translucent-135));
-  --nyte-bg-hover: light-dark(var(--nyte-theme-translucent-15), var(--nyte-theme-translucent-135));
-  --nyte-bg-pressed: oklch(from var(--nyte-bg-hover) l c h / calc(alpha + .045));
-  --nyte-bg-control: light-dark(var(--nyte-neutral-80), var(--nyte-neutral-100));
-  --nyte-bg-control-hover: light-dark(oklch(from var(--nyte-bg-control) calc(l * .95) c h), oklch(from var(--nyte-bg-control) calc(l * 1.05) c h));
-  --nyte-bg-control-pressed: light-dark(oklch(from var(--nyte-bg-control) calc(l * .88) c h), oklch(from var(--nyte-bg-control) calc(l * 1.12) c h));
-  --nyte-bg-control-selected: light-dark(var(--nyte-theme-130), var(--nyte-theme-100));
-  --nyte-bg-control-selected-hover: light-dark(oklch(from var(--nyte-bg-control-selected) calc(l * .95) c h), oklch(from var(--nyte-bg-control-selected) calc(l * 1.05) c h));
-  --nyte-bg-control-selected-pressed: light-dark(oklch(from var(--nyte-bg-control-selected) calc(l * .88) c h), oklch(from var(--nyte-bg-control-selected) calc(l * 1.12) c h));
-  --nyte-chart-series: var(--nyte-theme-90);
-  --nyte-button-fill: oklch(from var(--nyte-theme-80) min(l, .52) c h);
-  --nyte-button-fill-hover: light-dark(oklch(from var(--nyte-button-fill) calc(l * .95) c h), oklch(from var(--nyte-button-fill) calc(l * .95) c h));
-  --nyte-button-fill-pressed: light-dark(oklch(from var(--nyte-button-fill) calc(l * .88) c h), oklch(from var(--nyte-button-fill) calc(l * .88) c h));
-  --nyte-window-wash: color-mix(in srgb, var(--nyte-bg-chrome) calc(100% * var(--nyte-reduce-transparency)), light-dark(#ffffff29, #0000006b));
-  --nyte-sidebar-material: light-dark(color-mix(in srgb, var(--nyte-bg-chrome) calc(42% + 58% * var(--nyte-reduce-transparency)), transparent), color-mix(in srgb, var(--nyte-bg-chrome) calc(36% + 64% * var(--nyte-reduce-transparency)), transparent));
-  --nyte-surface-material: light-dark(color-mix(in srgb, var(--nyte-bg-base) calc(84% + 16% * var(--nyte-reduce-transparency)), transparent), color-mix(in srgb, var(--nyte-bg-base) calc(72% + 28% * var(--nyte-reduce-transparency)), transparent));
-  --nyte-popup-material: light-dark(color-mix(in srgb, var(--nyte-bg-elevated) calc(80% + 20% * var(--nyte-reduce-transparency)), transparent), color-mix(in srgb, var(--nyte-bg-elevated) calc(90% + 10% * var(--nyte-reduce-transparency)), transparent));
-  --nyte-layer-hover: linear-gradient(var(--nyte-bg-hover), var(--nyte-bg-hover));
-  --nyte-layer-pressed: linear-gradient(var(--nyte-bg-pressed), var(--nyte-bg-pressed));
-  --nyte-scrollbar-thumb: color-mix(in srgb, light-dark(var(--nyte-theme-70), var(--nyte-theme-90)) 50%, transparent);
-  --nyte-conversation-user-shell-bg: color-mix(in srgb, var(--nyte-bg-chrome) 60%, transparent);
-  --nyte-shadow-md-outline: 0 8px 12px light-dark(#42230308, #42230310), 0 2px 6px light-dark(#42230308, #42230310), 0 0 0 1px light-dark(var(--nyte-border-secondary-translucent), transparent), inset 0 0 0 1px light-dark(transparent, var(--nyte-border-secondary-translucent));
-}
-  :root, .nyte148ci0z {
-  --nyte-cursor-interactive: pointer;
-}
-  :root, .nyteg1pzt8 {
-  --nyte-custom-hue: 250;
-  --nyte-custom-chroma-scale: 1;
-}
-  :root, .nyte13b14ka {
-  --nyte-duration-instant: 50ms;
-  --nyte-duration-fast: .1s;
-  --nyte-duration-normal: .15s;
-  --nyte-duration-slow: .2s;
-  --nyte-easing-out: ease-out;
-  --nyte-easing-out-quint: cubic-bezier(.16, 1, .3, 1);
-  --nyte-easing-in-out-strong: cubic-bezier(.77, 0, .175, 1);
-}
-  :root, .nyte8qpb84 {
-  --nyte-focus-color: lab(53.1052% -1.53607 -54.9391);
-  --nyte-focus-ring: var(--nyte-focus-color);
-}
-  :root, .nyte42tmhr {
-  --nyte-popup-material-filter: blur(12px);
-}
-  :root, .nyte15n4n88 {
-  --nyte-reduce-transparency: 0;
-}
-  :root, .nyte1n2u3vv {
-  --nyte-shadow-sm: 0 4px 12px light-dark(#42230308, #42230310), 0 1px 2px light-dark(#42230308, #42230310);
-  --nyte-shadow-lg: 0 20px 24px light-dark(#2a1c0012, #2a1c0024), 0 5px 8px light-dark(#42230308, #42230310);
-  --nyte-shadow-xl: 0 24px 72px -24px light-dark(#1b150030, #1b150060), 0 8px 32px light-dark(#2a1c0012, #2a1c0024);
-  --nyte-shadow-workbench: 0 0 8px 2px #00000014;
-}
-  :root, .nyte57qmij {
-  --nyte-space-unit: 4px;
-}
-  :root, .nytet8m57t {
-  --nyte-theme-0: lab(99.9996% -.00357628 -.0378609);
-  --nyte-theme-5: lab(98.5955% -.129431 .433385);
-  --nyte-theme-10: lab(97.6335% .20659 .562978);
-  --nyte-theme-15: lab(95.975% .564367 .709057);
-  --nyte-theme-20: lab(94.4781% .0808537 1.06323);
-  --nyte-theme-30: lab(90.9749% .0809431 1.06326);
-  --nyte-theme-40: lab(84.5488% -.182629 2.0889);
-  --nyte-theme-50: lab(75.5942% .181884 2.28353);
-  --nyte-theme-60: lab(69.4456% .662774 3.60644);
-  --nyte-theme-70: lab(65.2586% .428319 2.98779);
-  --nyte-theme-80: lab(58.009% .442475 3.06567);
-  --nyte-theme-90: lab(51.3742% .457317 3.14397);
-  --nyte-theme-100: lab(39.8715% -.347137 3.00069);
-  --nyte-theme-110: lab(30.6342% .107199 1.3328);
-  --nyte-theme-120: lab(23.469% -.337094 1.24113);
-  --nyte-theme-130: lab(17.9803% -.180662 .655705);
-  --nyte-theme-135: lab(15.1576% 0 0);
-  --nyte-theme-140: lab(12.246% 0 0);
-  --nyte-theme-145: lab(9.7636% 0 0);
-  --nyte-theme-150: lab(8.7544% 0 0);
-  --nyte-theme-translucent-0: light-dark(lab(99.9996% -.00357628 -.0378609 / 0), lab(99.9996% -.00357628 -.0378609));
-  --nyte-theme-translucent-5: light-dark(lab(20.4769% -5.06003 28.3461 / .02), lab(99.9768% -.14025 .469542 / .983));
-  --nyte-theme-translucent-10: light-dark(lab(16.3148% 13.8762 24.1366 / .031), lab(99.6983% .219494 .598204 / .974));
-  --nyte-theme-translucent-15: light-dark(lab(12.3297% 18.8229 18.8492 / .051), lab(99.4197% .586897 .737536 / .957));
-  --nyte-theme-translucent-20: light-dark(lab(11.7933% 4.68487 17.5437 / .071), lab(99.6641% .0867546 1.13918 / .935));
-  --nyte-theme-translucent-30: light-dark(lab(6.22105% 2.38459 9.30075 / .11), lab(99.6529% .0896454 1.17723 / .891));
-  --nyte-theme-translucent-40: light-dark(lab(7.08773% .122607 10.5357 / .188), lab(99.5655% -.215471 2.46888 / .813));
-  --nyte-theme-translucent-50: light-dark(lab(4.34303% 1.26835 6.47842 / .286), lab(99.1264% .240266 3.00719 / .709));
-  --nyte-theme-translucent-60: light-dark(lab(5.82227% 3.48523 8.73818 / .361), lab(98.1425% .964075 5.22482 / .643));
-  --nyte-theme-translucent-70: light-dark(lab(3.89693% 1.49646 5.82624 / .4), lab(98.4708% .671148 4.65469 / .591));
-  --nyte-theme-translucent-80: light-dark(lab(3.18381% 1.00217 4.75749 / .475), lab(98.2211% .788897 5.41735 / .509));
-  --nyte-theme-translucent-90: light-dark(lab(2.75643% .726849 4.11295 / .541), lab(97.9261% .940472 6.37296 / .435));
-  --nyte-theme-translucent-100: light-dark(lab(2.07208% -.380471 3.06989 / .651), lab(98.7848% -.928223 8.26492 / .304));
-  --nyte-theme-translucent-110: light-dark(lab(.794916% .0873506 1.18176 / .725), lab(98.5209% .433087 5.15393 / .209));
-  --nyte-theme-translucent-120: light-dark(lab(.652874% -.262924 .96316 / .788), lab(99.6983% -1.88029 7.07365 / .135));
-  --nyte-theme-translucent-130: light-dark(lab(.310028% -.125006 .458276 / .831), lab(99.7508% -1.5482 5.78237 / .083));
-  --nyte-theme-translucent-135: light-dark(lab(0% 0 0 / .851), lab(99.9996% -.00357628 -.0378609 / .057));
-  --nyte-theme-translucent-140: light-dark(lab(0% 0 0 / .875), lab(99.9996% -.00357628 -.0378609 / .03));
-  --nyte-theme-translucent-145: light-dark(lab(0% 0 0 / .894), lab(99.9996% -.00357628 -.0378609 / .009));
-  --nyte-theme-translucent-150: light-dark(lab(0% 0 0 / .902), lab(99.9996% -.00357628 -.0378609 / 0));
-  --nyte-neutral-0: lab(99.9996% -.00357628 -.0378609);
-  --nyte-neutral-translucent-0: light-dark(lab(99.9996% -.00357628 -.0378609 / 0), lab(99.9996% -.00357628 -.0378609));
-  --nyte-neutral-10: lab(97.6335% .20659 .562978);
-  --nyte-neutral-translucent-10: light-dark(lab(16.3148% 13.8762 24.1366 / .031), lab(99.6983% .219494 .598204 / .974));
-  --nyte-neutral-80: lab(58.009% .442475 3.06567);
-  --nyte-neutral-translucent-80: light-dark(lab(3.18381% 1.00217 4.75749 / .475), lab(98.2211% .788897 5.41735 / .509));
-  --nyte-neutral-100: lab(39.8715% -.347137 3.00069);
-  --nyte-neutral-translucent-100: light-dark(lab(2.07208% -.380471 3.06989 / .651), lab(98.7848% -.928223 8.26492 / .304));
-  --nyte-neutral-130: lab(17.9803% -.180662 .655705);
-  --nyte-neutral-translucent-130: light-dark(lab(.310028% -.125006 .458276 / .831), lab(99.7508% -1.5482 5.78237 / .083));
-}
-  :root, .nytextilhd {
-  --nyte-ui-font-inter: "Inter Variable", system-ui, sans-serif;
-  --nyte-ui-font-system: system-ui, sans-serif;
-  --nyte-code-font-jetbrains-mono: "JetBrains Mono Variable", ui-monospace, monospace;
-  --nyte-code-font-system: ui-monospace, Menlo, "DejaVu Sans Mono", "Liberation Mono", Consolas, monospace;
-  --nyte-font-family-sans: var(--nyte-ui-font-inter);
-  --nyte-font-family-mono: var(--nyte-code-font-system);
-  --nyte-font-size-base: 13px;
-  --nyte-font-size-code: 12px;
-  --nyte-font-size-xs: calc(var(--nyte-font-size-base) * 11 / 13);
-  --nyte-font-size-sm: calc(var(--nyte-font-size-base) * 12 / 13);
-  --nyte-font-size-lg: calc(var(--nyte-font-size-base) * 15 / 13);
-  --nyte-font-size-2xl: calc(var(--nyte-font-size-base) * 19 / 13);
-  --nyte-line-height-xs: round(up, calc(var(--nyte-font-size-base) * 14 / 13), 1px);
-  --nyte-line-height-sm: round(up, calc(var(--nyte-font-size-base) * 16 / 13), 1px);
-  --nyte-line-height-base: round(up, calc(var(--nyte-font-size-base) * 18 / 13), 1px);
-  --nyte-line-height-lg: round(up, calc(var(--nyte-font-size-base) * 24 / 13), 1px);
-  --nyte-line-height-code: round(up, calc(var(--nyte-font-size-code) * 18 / 12), 1px);
-  --nyte-letter-spacing-base: 0em;
-  --nyte-letter-spacing-lg: -.016em;
-  --nyte-font-weight-regular: 400;
-  --nyte-font-weight-medium: 500;
-  --nyte-font-weight-semibold: 600;
-}
-  @media (pointer: coarse) {
-    :root, .nyte1jqvxpf {
-    --nyte-btn-height-2xs: 28px;
-    --nyte-btn-padding-inline-2xs: 8px;
-    --nyte-btn-pill-padding-inline-2xs: 10px;
-    --nyte-btn-radius-2xs: 8px;
-    --nyte-btn-gap-2xs: 6px;
-    --nyte-btn-height-xs: 32px;
-    --nyte-btn-padding-inline-xs: 10px;
-    --nyte-btn-pill-padding-inline-xs: 12px;
-    --nyte-btn-radius-xs: 10px;
-    --nyte-btn-gap-xs: 8px;
-    --nyte-btn-height-sm: 36px;
-    --nyte-btn-padding-inline-sm: 10px;
-    --nyte-btn-pill-padding-inline-sm: 16px;
-    --nyte-btn-radius-sm: 12px;
-    --nyte-btn-gap-sm: 8px;
-    --nyte-btn-height-md: 40px;
-    --nyte-btn-padding-inline-md: 12px;
-    --nyte-btn-pill-padding-inline-md: 16px;
-    --nyte-btn-radius-md: 12px;
-    --nyte-btn-gap-md: 10px;
-    --nyte-btn-height-lg: 44px;
-    --nyte-btn-padding-inline-lg: 14px;
-    --nyte-btn-pill-padding-inline-lg: 16px;
-    --nyte-btn-radius-lg: 14px;
-    --nyte-btn-gap-lg: 10px;
-    --nyte-btn-height-xl: 48px;
-    --nyte-btn-padding-inline-xl: 16px;
-    --nyte-btn-pill-padding-inline-xl: 20px;
-    --nyte-btn-radius-xl: 16px;
-    --nyte-btn-gap-xl: 12px;
-    --nyte-input-height-md: 40px;
-    --nyte-input-textarea-min-height-md: calc(72px - 2px);
-    --nyte-input-textarea-padding-block-md: 9px;
-    --nyte-input-radius-md: 12px;
-    --nyte-input-height-lg: 44px;
-    --nyte-input-textarea-min-height-lg: 72px;
-    --nyte-input-textarea-padding-block-lg: 10px;
-    --nyte-input-radius-lg: 14px;
-    --nyte-input-height-xl: 48px;
-    --nyte-input-textarea-min-height-xl: calc(72px + 4px);
-    --nyte-input-textarea-padding-block-xl: 12px;
-    --nyte-input-radius-xl: 16px;
-    --nyte-switch-width-md: 48px;
-    --nyte-switch-height-md: 28px;
-    --nyte-switch-padding-md: 3px;
-    --nyte-switch-knob-md: 22px;
-    --nyte-checkbox-size-md: 20px;
-    --nyte-row-height-md: 44px;
-    --nyte-row-height-lg: 44px;
-    --nyte-target-min: 44px;
-    --nyte-target-gap: 8px;
-    --nyte-slider-thumb: 22px;
-    --nyte-menu-item-height: 44px;
-    --nyte-menu-item-padding-block: calc((44px - var(--nyte-line-height-base)) / 2);
-    --nyte-toast-min-height: 64px;
-  }
-  }
-  @media (prefers-contrast: more) {
-    :root, .nyte16irudh {
-    --nyte-content-primary: light-dark(var(--nyte-theme-140), var(--nyte-theme-10));
-    --nyte-content-secondary: light-dark(var(--nyte-theme-110), var(--nyte-theme-30));
-    --nyte-content-tertiary: light-dark(var(--nyte-theme-110), var(--nyte-theme-30));
-    --nyte-content-disabled: light-dark(var(--nyte-theme-60), var(--nyte-theme-100));
-    --nyte-content-chrome: light-dark(var(--nyte-theme-110), var(--nyte-theme-30));
-    --nyte-content-interactive-primary: light-dark(var(--nyte-theme-140), var(--nyte-theme-20));
-    --nyte-content-interactive-secondary: light-dark(var(--nyte-theme-100), var(--nyte-theme-40));
-    --nyte-content-interactive-tertiary: light-dark(var(--nyte-theme-100), var(--nyte-theme-40));
-    --nyte-bg-interactive-primary-pressed: light-dark(oklch(from var(--nyte-bg-interactive-primary) calc(l * .5) c h), oklch(from var(--nyte-bg-interactive-primary) calc(l * 1.4) c h));
-    --nyte-bg-interactive-secondary-hover: light-dark(oklch(from var(--nyte-bg-interactive-secondary) calc(l * .7) c h), oklch(from var(--nyte-bg-interactive-secondary) calc(l * 1.3) c h));
-    --nyte-bg-interactive-secondary-pressed: light-dark(oklch(from var(--nyte-bg-interactive-secondary) calc(l * .5) c h), oklch(from var(--nyte-bg-interactive-secondary) calc(l * 1.4) c h));
-    --nyte-bg-hover: oklch(from var(--nyte-bg-interactive-secondary-translucent) l c h / calc(alpha + .2));
-    --nyte-bg-pressed: oklch(from var(--nyte-bg-hover) l c h / calc(alpha + .1));
-    --nyte-bg-control-hover: light-dark(oklch(from var(--nyte-bg-control) calc(l * .7) c h), oklch(from var(--nyte-bg-control) calc(l * 1.3) c h));
-    --nyte-bg-control-pressed: light-dark(oklch(from var(--nyte-bg-control) calc(l * .5) c h), oklch(from var(--nyte-bg-control) calc(l * 1.4) c h));
-    --nyte-bg-control-selected-hover: light-dark(oklch(from var(--nyte-bg-control-selected) calc(l * .7) c h), oklch(from var(--nyte-bg-control-selected) calc(l * 1.3) c h));
-    --nyte-bg-control-selected-pressed: light-dark(oklch(from var(--nyte-bg-control-selected) calc(l * .5) c h), oklch(from var(--nyte-bg-control-selected) calc(l * 1.4) c h));
-  }
+  :root {
+    --nyte-shape-indicator: 4px;
+    --nyte-shape-control: 8px;
+    --nyte-shape-card: 12px;
+    --nyte-shape-surface: 16px;
+    --nyte-content-primary: light-dark(var(--nyte-theme-130), var(--nyte-theme-30));
+    --nyte-content-secondary: light-dark(var(--nyte-theme-100), var(--nyte-theme-70));
+    --nyte-content-tertiary: light-dark(var(--nyte-theme-70), var(--nyte-theme-100));
+    --nyte-content-on-interactive-strong: var(--nyte-theme-0);
+    --nyte-border-primary-translucent: light-dark(
+      var(--nyte-theme-translucent-30),
+      var(--nyte-theme-translucent-120)
+    );
+    --nyte-border-secondary-translucent: light-dark(
+      var(--nyte-theme-translucent-20),
+      var(--nyte-theme-translucent-135)
+    );
+    --nyte-bg-base: light-dark(var(--nyte-theme-0), var(--nyte-theme-145));
+    --nyte-bg-chrome: light-dark(var(--nyte-theme-5), var(--nyte-theme-150));
+    --nyte-bg-elevated: light-dark(var(--nyte-theme-0), var(--nyte-theme-140));
+    --nyte-bg-muted-translucent: light-dark(
+      var(--nyte-theme-translucent-10),
+      var(--nyte-theme-translucent-140)
+    );
+    --nyte-bg-interactive-secondary-translucent: light-dark(
+      var(--nyte-theme-translucent-15),
+      var(--nyte-theme-translucent-135)
+    );
+    --nyte-bg-hover: light-dark(
+      var(--nyte-theme-translucent-15),
+      var(--nyte-theme-translucent-135)
+    );
+    --nyte-button-fill: oklch(from var(--nyte-theme-80) min(l, 0.52) c h);
+    --nyte-easing-out-quint: cubic-bezier(0.16, 1, 0.3, 1);
+    --nyte-focus-color: lab(53.1052% -1.53607 -54.9391);
+    --nyte-focus-ring: var(--nyte-focus-color);
+    --nyte-theme-0: lab(99.9996% -0.00357628 -0.0378609);
+    --nyte-theme-5: lab(98.5955% -0.129431 0.433385);
+    --nyte-theme-10: lab(97.6335% 0.20659 0.562978);
+    --nyte-theme-30: lab(90.9749% 0.0809431 1.06326);
+    --nyte-theme-70: lab(65.2586% 0.428319 2.98779);
+    --nyte-theme-80: lab(58.009% 0.442475 3.06567);
+    --nyte-theme-100: lab(39.8715% -0.347137 3.00069);
+    --nyte-theme-110: lab(30.6342% 0.107199 1.3328);
+    --nyte-theme-130: lab(17.9803% -0.180662 0.655705);
+    --nyte-theme-140: lab(12.246% 0 0);
+    --nyte-theme-145: lab(9.7636% 0 0);
+    --nyte-theme-150: lab(8.7544% 0 0);
+    --nyte-theme-translucent-10: light-dark(
+      lab(16.3148% 13.8762 24.1366 / 0.031),
+      lab(99.6983% 0.219494 0.598204 / 0.974)
+    );
+    --nyte-theme-translucent-15: light-dark(
+      lab(12.3297% 18.8229 18.8492 / 0.051),
+      lab(99.4197% 0.586897 0.737536 / 0.957)
+    );
+    --nyte-theme-translucent-20: light-dark(
+      lab(11.7933% 4.68487 17.5437 / 0.071),
+      lab(99.6641% 0.0867546 1.13918 / 0.935)
+    );
+    --nyte-theme-translucent-30: light-dark(
+      lab(6.22105% 2.38459 9.30075 / 0.11),
+      lab(99.6529% 0.0896454 1.17723 / 0.891)
+    );
+    --nyte-theme-translucent-120: light-dark(
+      lab(0.652874% -0.262924 0.96316 / 0.788),
+      lab(99.6983% -1.88029 7.07365 / 0.135)
+    );
+    --nyte-theme-translucent-135: light-dark(
+      lab(0% 0 0 / 0.851),
+      lab(99.9996% -0.00357628 -0.0378609 / 0.057)
+    );
+    --nyte-theme-translucent-140: light-dark(
+      lab(0% 0 0 / 0.875),
+      lab(99.9996% -0.00357628 -0.0378609 / 0.03)
+    );
+    --nyte-ui-font-inter: "Inter Variable", system-ui, sans-serif;
+    --nyte-code-font-system:
+      ui-monospace, Menlo, "DejaVu Sans Mono", "Liberation Mono", Consolas, monospace;
+    --nyte-font-family-sans: var(--nyte-ui-font-inter);
+    --nyte-font-family-mono: var(--nyte-code-font-system);
   }
 }

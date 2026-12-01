@@ -1,10 +1,10 @@
 # Motion
 
-You're an expert in Motion, GSAP and web animation in general.
+For `motion/react` and hand-rolled animation in apps/web.
 
 ## Importing
 
-- Never import from `framer-motion`. Only import from `motion`.
+- Import from `motion/react`, never from `framer-motion`.
 
 ## `animate`
 
