@@ -184,8 +184,8 @@ settings:
 catalogs:
   default:
     '@central-icons-react/round-outlined-radius-2-stroke-1.5':
-      specifier: ^1.2.73
-      version: 1.2.75
+      specifier: 1.2.73
+      version: 1.2.73
     '@tailwindcss/postcss':
       specifier: ^4.3.5
       version: 4.3.5
@@ -296,7 +296,7 @@ importers:
     dependencies:
       '@central-icons-react/round-outlined-radius-2-stroke-1.5':
         specifier: 'catalog:'
-        version: 1.2.75(react@19.3.1)
+        version: 1.2.73(react@19.3.1)
       '@nyte-ai/ui':
         specifier: workspace:*
         version: link:../../packages/nyte-ui
@@ -597,8 +597,8 @@ packages:
     peerDependencies:
       react: '>=16.6.0 <20'
 
-  '@central-icons-react/round-outlined-radius-2-stroke-1.5@1.2.75':
-    resolution: {integrity: sha512-pNXoAt4PQ1yDNKpGY6+vgvm0Y8YiAReDwQax14JKvDHuLOonsFaBXMfkrbBXEBvkKpq40AqLaCFIZNeszYdwZg==}
+  '@central-icons-react/round-outlined-radius-2-stroke-1.5@1.2.73':
+    resolution: {integrity: sha512-+w3etisS5WfzaGqTTO7/2Bxs3T6gosK3pkbBb8VzqkEOUAemxCkKS6gRRB4BdCkdVeGNfUPUT48hTQUuZDBIOg==}
     peerDependencies:
       react: '>=16.6.0 <20'
 
@@ -3907,7 +3907,7 @@ snapshots:
     dependencies:
       react: 19.3.1
 
-  '@central-icons-react/round-outlined-radius-2-stroke-1.5@1.2.75(react@19.3.1)':
+  '@central-icons-react/round-outlined-radius-2-stroke-1.5@1.2.73(react@19.3.1)':
     dependencies:
       react: 19.3.1
 
