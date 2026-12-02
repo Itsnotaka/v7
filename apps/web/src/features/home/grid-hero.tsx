@@ -5,9 +5,10 @@ import type { PointerEvent, ReactNode } from "react";
 import { IconBrowserTabs } from "@central-icons-react/round-outlined-radius-2-stroke-1.5/IconBrowserTabs";
 import { IconCode } from "@central-icons-react/round-outlined-radius-2-stroke-1.5/IconCode";
 import { IconCursorClick } from "@central-icons-react/round-outlined-radius-2-stroke-1.5/IconCursorClick";
+import { track } from "@vercel/analytics";
 import { useReducedMotion } from "motion/react";
 import Link from "next/link";
-import { ViewTransition, useState } from "react";
+import { ViewTransition, useRef, useState } from "react";
 
 import type { Mark } from "~/features/stage/signature-wall";
 import type { Signature } from "~/features/stage/signatures";
@@ -18,16 +19,23 @@ import { nyte } from "~/content/nyte";
 import { SignatureWall } from "~/features/stage/signature-wall";
 import { cn } from "~/lib/cn";
 
+import type { IdeProject } from "./ide-project";
 import type { InkCut } from "./ink-cut";
 
+import { canInk } from "./corrosion-layer";
 import { Foil, FoilMark, FoilText } from "./foil";
+import { IdeCard, ideCard } from "./ide";
 import { CutScrap } from "./ink-cut";
+import { MoshLayer } from "./mosh-layer";
+import { TraceOverlay } from "./trace-overlay";
 
 const works = ["nyte", "comp-ai", "firetiger", "partykit"] as const;
 
 type Work = (typeof works)[number];
 
 type Row = { width: number; height: number };
+
+export type Mode = "trace" | "mosh" | "ide";
 
 const hoverGrow = 1.24;
 
@@ -37,7 +45,81 @@ export function GridHero(props: {
   ink: ReactNode;
   more: ReactNode;
   cut: InkCut;
+  project: IdeProject;
 }) {
+  const [mode, setMode] = useState<Mode>();
+  const sheet = useRef<HTMLDivElement>(null);
+
+  const go = (next: Mode | undefined, from: Mode) => {
+    track("keyword", { mode: next ?? "off", from });
+    setMode(next);
+  };
+
+  const keyword = (of: Mode) => ({
+    ...(of === "ide" ? { expanded: mode === of, controls: ideCard } : { pressed: mode === of }),
+    onPress: () => go(mode === of ? undefined : of, of),
+  });
+
+  return (
+    <div className="@container relative size-full">
+      <div
+        ref={sheet}
+        data-mode={mode}
+        className="group/hero relative isolate grid min-h-full grid-cols-2 grid-rows-[auto_minmax(min-content,1fr)] content-stretch gap-4 overflow-clip bg-paper p-5 text-type data-[mode=mosh]:select-none @5xl:grid-cols-6 @5xl:grid-rows-[7.5rem_repeat(3,minmax(min-content,1fr))] @5xl:gap-6 @5xl:p-8"
+      >
+        <SignatureWall
+          signatures={props.signatures}
+          marks={props.wall}
+          className="-z-10 text-current data-ready:opacity-10"
+        />
+        {mode === "trace" ? (
+          <TraceOverlay root={sheet} onExit={() => go(undefined, "trace")} />
+        ) : null}
+        {mode === "mosh" ? (
+          <MoshLayer root={sheet} focus="web" onExit={() => go(undefined, "mosh")} />
+        ) : null}
+
+        <div
+          data-spare=""
+          className="relative col-span-2 flex flex-col items-center gap-6 pt-16 text-center @5xl:col-start-2 @5xl:col-end-6 @5xl:row-start-2 @5xl:row-end-4 @5xl:gap-8 @5xl:self-center @5xl:pt-0"
+        >
+          <h1 className="mx-8 max-w-[30ch] text-lede font-medium text-balance @5xl:mx-0 @5xl:text-section">
+            <Keyword icon={IconCursorClick} {...keyword("trace")}>
+              Interaction designer
+            </Keyword>{" "}
+            based in NY. Previously at Comp AI and Firetiger, designing and building things for the{" "}
+            <Keyword icon={IconBrowserTabs} {...keyword("mosh")}>
+              web
+            </Keyword>{" "}
+            and{" "}
+            <Keyword icon={IconCode} {...keyword("ide")}>
+              IDEs
+            </Keyword>
+            .
+          </h1>
+          {props.more}
+          <IdeCard
+            project={props.project}
+            icons={icons}
+            open={mode === "ide"}
+            onClose={(via) => {
+              track("ide-exit", { via });
+              go(undefined, "ide");
+            }}
+          />
+        </div>
+
+        <TileRow cut={props.cut} />
+
+        {props.ink}
+      </div>
+    </div>
+  );
+}
+
+const icons = { IconCursorClick, IconBrowserTabs, IconCode };
+
+function TileRow(props: { cut: InkCut }) {
   const [hovered, setHovered] = useState<Work>();
   const [row, setRow] = useState<Row>();
   const reducedMotion = useReducedMotion();
@@ -69,65 +151,40 @@ export function GridHero(props: {
   });
 
   return (
-    <div className="@container relative size-full">
-      <div className="relative isolate grid min-h-full grid-cols-2 grid-rows-[auto_minmax(min-content,1fr)] content-stretch gap-4 overflow-clip bg-paper p-5 text-type @5xl:grid-cols-6 @5xl:grid-rows-[7.5rem_repeat(3,minmax(min-content,1fr))] @5xl:gap-6 @5xl:p-8">
-        <SignatureWall
-          signatures={props.signatures}
-          marks={props.wall}
-          className="-z-10 text-current data-ready:opacity-10"
+    <div
+      ref={measureRow}
+      onPointerLeave={() => setHovered(undefined)}
+      className="col-span-2 grid grid-cols-2 gap-3 self-end @md:flex @md:h-44 @md:flex-row @md:gap-4 @5xl:col-span-full @5xl:row-start-4 @5xl:h-auto @5xl:gap-6 @5xl:self-stretch"
+    >
+      <Tile {...tile("nyte")} label={nyte.name} glow="bg-brand-nyte">
+        <span className="flex items-center gap-[4.9cqmin]">
+          <FoilMark artwork={nyteArt} className="relative size-[15.7cqmin] shrink-0" />
+          <FoilText className="text-foil font-semibold">{nyte.name}</FoilText>
+        </span>
+      </Tile>
+
+      <Tile {...tile("comp-ai")} label="Comp AI" glow="bg-brand-comp-ai">
+        <FoilMark artwork={compAi} className="relative w-[66.7cqmin]" />
+      </Tile>
+
+      <Tile
+        {...tile("firetiger")}
+        label="Firetiger, with Cursor"
+        glow="bg-linear-to-tr from-brand-firetiger-deep from-30% via-brand-firetiger via-55% to-brand-cursor"
+      >
+        <FoilMark
+          artwork={cursor}
+          className={cn(swap, restBehind, toFront, "h-[35.3cqmin] w-[31cqmin]")}
         />
+        <FoilMark
+          artwork={firetiger}
+          className={cn(swap, restFront, toBehind, "size-[39.5cqmin]")}
+        />
+      </Tile>
 
-        <div
-          data-spare=""
-          className="col-span-2 flex flex-col items-center gap-6 pt-16 text-center @5xl:col-start-2 @5xl:col-end-6 @5xl:row-start-2 @5xl:row-end-4 @5xl:gap-8 @5xl:self-center @5xl:pt-0"
-        >
-          <h1 className="mx-8 max-w-[30ch] text-lede font-medium text-balance @5xl:mx-0 @5xl:text-section">
-            <Keyword icon={IconCursorClick}>Interaction designer</Keyword> based in NY. Previously
-            at Comp AI and Firetiger, designing and building things for the{" "}
-            <Keyword icon={IconBrowserTabs}>web</Keyword> and{" "}
-            <Keyword icon={IconCode}>IDEs</Keyword>.
-          </h1>
-          {props.more}
-        </div>
-
-        <div
-          ref={measureRow}
-          onPointerLeave={() => setHovered(undefined)}
-          className="col-span-2 grid grid-cols-2 gap-3 self-end @md:flex @md:h-44 @md:flex-row @md:gap-4 @5xl:col-span-full @5xl:row-start-4 @5xl:h-auto @5xl:gap-6 @5xl:self-stretch"
-        >
-          <Tile {...tile("nyte")} label={nyte.name} glow="bg-brand-nyte">
-            <span className="flex items-center gap-[4.9cqmin]">
-              <FoilMark artwork={nyteArt} className="relative size-[15.7cqmin] shrink-0" />
-              <FoilText className="text-foil font-semibold">{nyte.name}</FoilText>
-            </span>
-          </Tile>
-
-          <Tile {...tile("comp-ai")} label="Comp AI" glow="bg-brand-comp-ai">
-            <FoilMark artwork={compAi} className="relative w-[66.7cqmin]" />
-          </Tile>
-
-          <Tile
-            {...tile("firetiger")}
-            label="Firetiger, with Cursor"
-            glow="bg-linear-to-tr from-brand-firetiger-deep from-30% via-brand-firetiger via-55% to-brand-cursor"
-          >
-            <FoilMark
-              artwork={cursor}
-              className={cn(swap, restBehind, toFront, "h-[35.3cqmin] w-[31cqmin]")}
-            />
-            <FoilMark
-              artwork={firetiger}
-              className={cn(swap, restFront, toBehind, "size-[39.5cqmin]")}
-            />
-          </Tile>
-
-          <Tile {...tile("partykit")} label="PartyKit" glow="bg-brand-partykit">
-            <FoilMark artwork={partykit} className="relative w-[58.8cqmin]" />
-          </Tile>
-        </div>
-
-        {props.ink}
-      </div>
+      <Tile {...tile("partykit")} label="PartyKit" glow="bg-brand-partykit">
+        <FoilMark artwork={partykit} className="relative w-[58.8cqmin]" />
+      </Tile>
     </div>
   );
 }
@@ -168,13 +225,21 @@ function Tile(props: {
   children: ReactNode;
 }) {
   const name = `work-${props.work}`;
+  const [armed, setArmed] = useState(false);
+  const arm = () => {
+    if (!armed && canInk()) setArmed(true);
+  };
 
   return (
     <ViewTransition name={name} share={{ ink: "scrap", default: "none" }} default="none">
       <div
         data-scrap={name}
         style={{ transform: props.transform }}
-        onPointerEnter={props.onPointerEnter}
+        onPointerEnter={(event) => {
+          arm();
+          props.onPointerEnter(event);
+        }}
+        onFocus={arm}
         className="aspect-square min-w-0 grow basis-0 origin-top-left transition-transform duration-400 ease-open data-cut:relative data-cut:z-10 data-cut:-translate-y-1.5 data-cut:scale-102 data-cut:rotate-[-1.5deg] data-cut:transition-[translate,rotate,scale] data-cut:duration-160 data-cut:ease-out-gentle @md:aspect-auto"
       >
         <Link
@@ -184,7 +249,7 @@ function Tile(props: {
           data-lifted={props.lifted ? "" : undefined}
           className="group/tile @container-size relative isolate flex size-full items-center justify-center focus-ring-4 outline-type select-none hover:[--foil-hover:1] focus-visible:[--foil-hover:1] data-lifted:[--foil-hover:1]"
         >
-          <CutScrap cut={props.cut} work={props.work} />
+          {armed ? <CutScrap cut={props.cut} /> : null}
           <span
             aria-hidden="true"
             className={cn(

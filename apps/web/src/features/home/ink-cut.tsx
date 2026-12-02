@@ -1,6 +1,6 @@
 "use client";
 
-import type { MouseEvent, SyntheticEvent } from "react";
+import type { MouseEvent } from "react";
 
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
@@ -23,7 +23,6 @@ const forward = ["nav-forward", "ink"];
 export type InkCut = {
   spare: Live<string | undefined>;
   rip: Live<number>;
-  primed: string | undefined;
 };
 
 export function useInkCut() {
@@ -31,7 +30,6 @@ export function useInkCut() {
   const [flood] = useState(() => live(0));
   const [spare] = useState(() => live<string | undefined>(undefined));
   const [rip] = useState(() => live(0));
-  const [primed, setPrimed] = useState<string>();
   const stop = useRef<(() => void) | undefined>(undefined);
 
   const arrive = (sheet: HTMLElement) => {
@@ -56,11 +54,6 @@ export function useInkCut() {
     };
   };
 
-  const prime = (event: SyntheticEvent<HTMLElement>) => {
-    const work = workOf(event.target);
-    if (work && work !== primed && canInk()) setPrimed(work);
-  };
-
   const open = (event: MouseEvent<HTMLElement>) => {
     if (event.defaultPrevented || event.button !== 0) return;
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -70,7 +63,6 @@ export function useInkCut() {
     event.preventDefault();
     const tile = tileIn(event.currentTarget, work);
     if (tile && !reducedMotion() && canInk()) {
-      setPrimed(work);
       spare.set(tileOf(work));
       tile.setAttribute("data-cut", "");
       stop.current?.();
@@ -81,15 +73,13 @@ export function useInkCut() {
 
   return {
     flood,
-    cut: { spare, rip, primed } satisfies InkCut,
+    cut: { spare, rip } satisfies InkCut,
     arrive,
-    handlers: { onClickCapture: open, onPointerOver: prime, onFocus: prime },
+    handlers: { onClickCapture: open },
   };
 }
 
-export function CutScrap(props: { cut: InkCut; work: string }) {
-  if (props.cut.primed !== props.work) return null;
-
+export function CutScrap(props: { cut: InkCut }) {
   return (
     <span
       aria-hidden="true"

@@ -7,6 +7,7 @@ import type { Signature } from "~/features/stage/signatures";
 import { drawMarks, latticeMarks } from "~/features/stage/signature-wall";
 import { cn } from "~/lib/cn";
 
+import type { IdeProject } from "./ide-project";
 import type { HeroEdge, PeelBox } from "./peel";
 import type { WhatEntries } from "./what-entries";
 
@@ -17,14 +18,15 @@ import { PeelFlap, PeelList, PeelShadow, PeelUnder, WhatButton, usePeel } from "
 
 const spreadFraction = 0.55;
 
-type Layout = { stage: { width: number; height: number }; paper: PeelBox; hero: HeroEdge[] };
+type Frame = { stage: { width: number; height: number }; paper: PeelBox };
 
-export function Sheet(props: { signatures: Signature[]; what: WhatEntries }) {
-  const [layout, setLayout] = useState<Layout>();
+export function Sheet(props: { signatures: Signature[]; what: WhatEntries; project: IdeProject }) {
+  const [frame, setFrame] = useState<Frame>();
+  const [hero, setHero] = useState<HeroEdge[]>();
   const { flood, cut, arrive, handlers } = useInkCut();
-  const peel = usePeel(layout?.paper, layout?.hero);
+  const peel = usePeel(frame?.paper, hero);
   const { attach: attachPeel, read } = peel;
-  const walls = layout ? wallsFor(props.signatures, layout) : undefined;
+  const walls = frame ? wallsFor(props.signatures, frame) : undefined;
 
   return (
     <div
@@ -35,7 +37,7 @@ export function Sheet(props: { signatures: Signature[]; what: WhatEntries }) {
       <div
         ref={(paper) => {
           if (!paper) return;
-          const stopMeasuring = measure(paper, setLayout);
+          const stopMeasuring = measure(paper, setFrame, setHero);
           const leave = arrive(paper);
 
           return () => {
@@ -51,6 +53,7 @@ export function Sheet(props: { signatures: Signature[]; what: WhatEntries }) {
           signatures={props.signatures}
           wall={walls?.paper}
           cut={cut}
+          project={props.project}
           more={<WhatButton peel={peel} />}
           ink={
             <Corrosion
@@ -75,18 +78,22 @@ export function Sheet(props: { signatures: Signature[]; what: WhatEntries }) {
       </div>
       <PeelUnder
         peel={peel}
-        paper={layout?.paper}
+        paper={frame?.paper}
         signatures={props.signatures}
         wall={walls?.page}
       />
-      <PeelList peel={peel} paper={layout?.paper} stage={layout?.stage} entries={props.what} />
-      <PeelShadow peel={peel} paper={layout?.paper} fade={flood} />
-      <PeelFlap peel={peel} paper={layout?.paper} fade={flood} />
+      <PeelList peel={peel} paper={frame?.paper} stage={frame?.stage} entries={props.what} />
+      <PeelShadow peel={peel} paper={frame?.paper} fade={flood} />
+      <PeelFlap peel={peel} paper={frame?.paper} fade={flood} />
     </div>
   );
 }
 
-function measure(paper: HTMLElement, onLayout: (update: (now?: Layout) => Layout) => void) {
+function measure(
+  paper: HTMLElement,
+  onFrame: (update: (now?: Frame) => Frame) => void,
+  onHero: (update: (now?: HeroEdge[]) => HeroEdge[]) => void,
+) {
   const stage = paper.parentElement;
   if (!stage) return () => {};
 
@@ -101,10 +108,11 @@ function measure(paper: HTMLElement, onLayout: (update: (now?: Layout) => Layout
         width: Math.round(b.width),
         height: Math.round(b.height),
       },
-      hero: heroOf(paper, b),
-    } satisfies Layout;
+    } satisfies Frame;
+    const edges = heroOf(paper, b);
 
-    onLayout((now) => (now && JSON.stringify(now) === JSON.stringify(next) ? now : next));
+    onFrame((now) => (now && JSON.stringify(now) === JSON.stringify(next) ? now : next));
+    onHero((now) => (now && JSON.stringify(now) === JSON.stringify(edges) ? now : edges));
   });
   observer.observe(stage);
   observer.observe(paper);
@@ -131,7 +139,7 @@ function heroOf(paper: HTMLElement, box: DOMRect) {
   return edges;
 }
 
-function wallsFor(signatures: Signature[], { stage, paper }: Layout) {
+function wallsFor(signatures: Signature[], { stage, paper }: Frame) {
   const page = latticeMarks(signatures, stage);
 
   return {

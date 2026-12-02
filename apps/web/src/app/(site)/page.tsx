@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import { getIdeProject } from "~/features/home/ide-project";
 import { Sheet } from "~/features/home/sheet";
 import { getWhatEntries } from "~/features/home/what-entries";
 import { getSignatureWall } from "~/features/stage/signatures";
@@ -10,5 +11,11 @@ export const metadata: Metadata = {
 };
 
 export default async function HomePage() {
-  return <Sheet signatures={await getSignatureWall()} what={getWhatEntries()} />;
+  return (
+    <Sheet
+      signatures={await getSignatureWall()}
+      what={getWhatEntries()}
+      project={getIdeProject()}
+    />
+  );
 }

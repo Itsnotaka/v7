@@ -5,7 +5,6 @@ import type { ComponentType, CSSProperties, MouseEvent, PointerEvent } from "rea
 
 import { IconArrowUpRight } from "@central-icons-react/round-outlined-radius-2-stroke-1.5/IconArrowUpRight";
 import { IconCamera1 } from "@central-icons-react/round-outlined-radius-2-stroke-1.5/IconCamera1";
-import { IconPencilLine } from "@central-icons-react/round-outlined-radius-2-stroke-1.5/IconPencilLine";
 import { IconPuzzle } from "@central-icons-react/round-outlined-radius-2-stroke-1.5/IconPuzzle";
 import { IconUser } from "@central-icons-react/round-outlined-radius-2-stroke-1.5/IconUser";
 import Link from "next/link";
@@ -323,11 +322,10 @@ type Glyph = ComponentType<CentralIconBaseProps>;
 
 const glyphs: Partial<Record<string, Glyph>> = {
   "/photos": IconCamera1,
-  "/writing": IconPencilLine,
   "/about": IconUser,
 };
 
-const corner: readonly Glyph[] = [IconCamera1, IconPencilLine, IconUser, IconPuzzle];
+const corner: readonly Glyph[] = [IconCamera1, IconUser, IconPuzzle];
 
 export function WhatButton(props: { peel: Peel }) {
   const { peel } = props;
@@ -349,7 +347,7 @@ export function WhatButton(props: { peel: Peel }) {
         onBlur={() => peel.setPeeking(false)}
         className="group/what bg-stage text-ui text-ink focus-ring-2 outline-type"
       >
-        <span className="sr-only">Photographs, writing, about and the toybox</span>
+        <span className="sr-only">Photographs, about and the toybox</span>
         {corner.map((Glyph, index) => (
           <Glyph
             key={index}

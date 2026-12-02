@@ -52,6 +52,7 @@
       }
     ],
     "v7/no-uppercase": "error",
+    "v7/no-use-effect": "error",
     "no-unused-vars": [
       "error",
       {
@@ -64,6 +65,12 @@
       "files": ["packages/lint/src/**"],
       "rules": {
         "v7/no-uppercase": "off"
+      }
+    },
+    {
+      "files": ["apps/web/src/lib/use-mount-effect.ts"],
+      "rules": {
+        "react-hooks/exhaustive-deps": "off"
       }
     },
     {
@@ -86,6 +93,7 @@
     {
       "files": ["apps/web/src/features/work/mockups/**"],
       "rules": {
+        "v7/no-use-effect": "off",
         "shadcn/no-raw-colors": "off",
         "shadcn/no-arbitrary-values": "off",
         "design-system/no-raw-values": "off",

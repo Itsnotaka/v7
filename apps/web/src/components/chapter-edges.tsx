@@ -11,7 +11,7 @@ import {
 } from "motion/react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useRef } from "react";
+import { useRef, type RefObject } from "react";
 
 import type { Chapter } from "~/lib/chapters";
 
@@ -19,37 +19,37 @@ import { LogoMark } from "~/components/ui/logo-mark";
 import { markOf } from "~/content/logo-artwork";
 import { cn } from "~/lib/cn";
 import { neighboursOf, type Direction, type Neighbour } from "~/lib/neighbours";
+import { useMountEffect } from "~/lib/use-mount-effect";
 
-import { owned, useChapterSwipe } from "./use-chapter-swipe";
+import { owned, useChapterSwipe, type Wheel } from "./use-chapter-swipe";
 
 const keys = { ArrowLeft: "back", ArrowRight: "forward" } as const;
 
+type Neighbours = NonNullable<ReturnType<typeof neighboursOf>>;
+
 export function ChapterEdges(props: { chapters: Chapter[] }) {
   const pathname = usePathname();
-  const router = useRouter();
+  const wheel = useRef<Wheel | undefined>(undefined);
   const neighbours = neighboursOf(props.chapters, pathname);
-  const active = neighbours && neighbours.here > 0 ? neighbours : undefined;
+  if (!neighbours || neighbours.here === 0) return null;
 
+  return <Edges key={pathname} active={neighbours} wheel={wheel} />;
+}
+
+function Edges(props: { active: Neighbours; wheel: RefObject<Wheel | undefined> }) {
+  const { active } = props;
+  const router = useRouter();
   const back = useMotionValue(0);
   const forward = useMotionValue(0);
-  const charges = { back, forward };
 
   const go = (direction: Direction) => {
-    if (!active) return;
     const neighbour = direction === "back" ? active.previous : active.next;
     router.push(neighbour.href, { transitionTypes: neighbour.transitionTypes });
   };
 
-  useChapterSwipe({ active: Boolean(active), charges, go });
+  useChapterSwipe({ charges: { back, forward }, go, wheel: props.wheel });
 
-  useEffect(() => {
-    back.jump(0);
-    forward.jump(0);
-  }, [pathname, back, forward]);
-
-  useEffect(() => {
-    if (!active) return;
-
+  useMountEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       const direction = keys[event.key as keyof typeof keys];
       if (!direction || event.defaultPrevented || event.repeat) return;
@@ -57,16 +57,13 @@ export function ChapterEdges(props: { chapters: Chapter[] }) {
       if (event.target instanceof Element && event.target.closest(owned)) return;
       if (document.querySelector("dialog[open]")) return;
 
-      const neighbour = direction === "back" ? active.previous : active.next;
       event.preventDefault();
-      router.push(neighbour.href, { transitionTypes: neighbour.transitionTypes });
+      go(direction);
     };
 
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [active, router]);
-
-  if (!active) return null;
+  });
 
   return (
     <>

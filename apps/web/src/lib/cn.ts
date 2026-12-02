@@ -20,6 +20,7 @@ export const cn = createCn({
             "headline",
             "foil",
             "code",
+            "listing",
           ],
         },
       ],

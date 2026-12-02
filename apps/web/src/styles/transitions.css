@@ -146,19 +146,6 @@ html:active-view-transition-type(nav-forward):active-view-transition-type(
   animation: var(--ink-morph) cubic-bezier(0.4, 0, 0.2, 1) both vt-tilt;
 }
 
-::view-transition-group(.title) {
-  animation-duration: 300ms;
-  animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-::view-transition-old(.title) {
-  animation: 100ms linear both vt-fade-out;
-}
-
-::view-transition-new(.title) {
-  animation: 100ms linear both vt-fade-in;
-}
-
 ::view-transition-group(.photo) {
   animation-duration: 300ms;
   animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);

@@ -77,6 +77,9 @@
   --text-foil--letter-spacing: -0.04em;
   /* Inline code, relative to the text around it. */
   --text-code: 0.85em;
+  /* Code listings with line numbers: caption size, set tight so a short file fits. */
+  --text-listing: 0.8125rem;
+  --text-listing--line-height: calc(18 / 13);
 
   --ease-out-cubic: cubic-bezier(0.215, 0.61, 0.355, 1);
   --ease-out-quint: var(--nyte-easing-out-quint);
@@ -128,6 +131,15 @@
   --color-type: oklch(22% 0.01 85deg);
   --color-type-muted: oklch(20% 0.01 265deg / 62%);
   --color-rule: oklch(20% 0.01 265deg / 10%);
+
+  --color-code-tag: var(--color-stage);
+  --color-code-keyword: oklch(47% 0.17 300deg);
+  --color-code-type: oklch(46% 0.1 225deg);
+  --color-code-attr: oklch(50% 0.15 45deg);
+  --color-code-call: oklch(46% 0.15 20deg);
+  --color-code-string: oklch(47% 0.12 155deg);
+  --color-code-number: oklch(52% 0.14 65deg);
+  --color-code-comment: oklch(56% 0.02 264deg);
 
   --color-brand-nyte: oklch(0.68 0.13 268);
   --color-brand-comp-ai: oklch(0.7 0.15 165);

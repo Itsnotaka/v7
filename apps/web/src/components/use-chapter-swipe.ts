@@ -1,7 +1,10 @@
+import type { RefObject } from "react";
+
 import { animate, type MotionValue } from "motion/react";
-import { useEffect, useRef } from "react";
 
 import type { Direction } from "~/lib/neighbours";
+
+import { useMountEffect } from "~/lib/use-mount-effect";
 
 type Charges = Record<Direction, MotionValue<number>>;
 
@@ -16,7 +19,7 @@ type Drag = {
   charging?: Direction;
 };
 
-type Wheel = {
+export type Wheel = {
   last: number;
   x: number;
   y: number;
@@ -34,16 +37,13 @@ export const owned =
   "input, textarea, select, video, audio, [contenteditable], [role=slider], [role=tablist], [role=listbox], [role=menu], [role=radiogroup], [role=grid], [data-pan]";
 
 export function useChapterSwipe(props: {
-  active: boolean;
   charges: Charges;
   go: (direction: Direction) => void;
+  wheel: RefObject<Wheel | undefined>;
 }) {
-  const { active, charges, go } = props;
-  const wheel = useRef<Wheel | undefined>(undefined);
+  const { charges, go, wheel } = props;
 
-  useEffect(() => {
-    if (!active) return;
-
+  useMountEffect(() => {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     let drag: Drag | undefined;
     let swallowClick = false;
@@ -239,7 +239,7 @@ export function useChapterSwipe(props: {
       end(false);
       if (settle) settleWheel();
     };
-  }, [active, charges, go]);
+  });
 }
 
 function reach() {

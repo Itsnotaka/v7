@@ -5,7 +5,7 @@ import type { ImageLoader } from "next/image";
 import type { ReactNode, PointerEvent as ReactPointerEvent } from "react";
 
 import { animate, motion, useMotionValue, useReducedMotion, useTransform } from "motion/react";
-import { Fragment, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Fragment, useRef, useState } from "react";
 
 import type { Print } from "./rolls";
 import type { Scope } from "./tile";
@@ -45,8 +45,8 @@ export function InfiniteCanvas(props: {
   const x = useMotionValue(0);
   const y = useMotionValue(0);
 
-  useLayoutEffect(() => {
-    const node = viewport.current;
+  const attachViewport = (node: HTMLDivElement | null) => {
+    viewport.current = node;
     if (!node) return;
     const observer = new ResizeObserver(([entry]) => {
       if (!entry) return;
@@ -55,13 +55,6 @@ export function InfiniteCanvas(props: {
         current?.width === width && current.height === height ? current : { width, height },
       );
     });
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, []);
-
-  useEffect(() => {
-    const node = viewport.current;
-    if (!node) return;
     const onWheel = (event: WheelEvent) => {
       if (event.ctrlKey) return;
       event.preventDefault();
@@ -71,9 +64,14 @@ export function InfiniteCanvas(props: {
       x.set(x.get() - event.deltaX * unit);
       y.set(y.get() - event.deltaY * unit);
     };
+    observer.observe(node);
     node.addEventListener("wheel", onWheel, { passive: false });
-    return () => node.removeEventListener("wheel", onWheel);
-  }, [x, y]);
+
+    return () => {
+      observer.disconnect();
+      node.removeEventListener("wheel", onWheel);
+    };
+  };
 
   const layout = size ? arrange(props.prints, size) : null;
 
@@ -145,7 +143,7 @@ export function InfiniteCanvas(props: {
 
   return (
     <div
-      ref={viewport}
+      ref={attachViewport}
       role="region"
       data-pan
       aria-label="All frames. Drag, scroll or use the arrow keys to move around."

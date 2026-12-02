@@ -40,6 +40,7 @@ export function SignatureWall(props: {
       }}
       aria-hidden="true"
       focusable="false"
+      data-wall=""
       data-ready={marks.length > 0 ? "" : undefined}
       overflow="visible"
       className={cn(
