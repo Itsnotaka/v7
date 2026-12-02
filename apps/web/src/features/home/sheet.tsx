@@ -46,6 +46,7 @@ export function Sheet(props: { signatures: Signature[]; what: WhatEntries; proje
           };
         }}
         inert={peel.covered}
+        data-glass-backdrop=""
         className="absolute inset-[6vmin] overflow-x-hidden overflow-y-auto bg-paper"
         {...handlers}
       >

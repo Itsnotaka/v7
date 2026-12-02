@@ -42,7 +42,7 @@ export function TraceOverlay(props: { root: RefObject<HTMLElement | null>; onExi
       height = box.height;
       targets = [];
       for (const element of root.querySelectorAll("a[href], button")) {
-        if (element.closest("[data-trace]") || targets.length === slots) continue;
+        if (element.closest("[data-trace], [inert]") || targets.length === slots) continue;
         const rect = element.getBoundingClientRect();
         if (rect.width < 2 || rect.height < 2) continue;
         targets.push({
@@ -76,7 +76,8 @@ export function TraceOverlay(props: { root: RefObject<HTMLElement | null>; onExi
       via = event.pointerType || "pointer";
       schedule();
     };
-    const leave = () => {
+    const leave = (event: PointerEvent) => {
+      if (event.pointerType === "touch") return;
       pointer = undefined;
       schedule();
     };

@@ -24,7 +24,7 @@ export function Keyword(props: {
       onClick={props.onPress}
       className="inline-flex cursor-pointer items-center gap-[0.18em] rounded-full bg-stage/8 py-[0.07em] pr-[0.3em] pl-[0.22em] leading-none whitespace-nowrap text-stage focus-ring-2 outline-stage transition-colors data-hot:bg-stage/16"
     >
-      <GlassLayer />
+      <GlassLayer backdrop="[data-glass-backdrop]" />
       <Icon
         ariaHidden
         mode="raw"
